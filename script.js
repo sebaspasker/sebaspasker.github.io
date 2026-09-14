@@ -1,1525 +1,930 @@
 'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-  const panels = document.querySelectorAll('.panel');
-
-  const prefersReducedMotion = window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false;
-
-  if (prefersReducedMotion) {
-    panels.forEach((panel) => {
-      panel.style.setProperty('--reveal-progress', '1');
-      panel.classList.add('visible');
-    });
-  } else if (panels.length) {
-    panels.forEach((panel) => {
-      panel.style.setProperty('--reveal-progress', '0');
-    });
-
-    let activePanel = null;
-    let scheduled = false;
-
-    const updatePanels = () => {
-      scheduled = false;
-      const viewportCenter = window.innerHeight / 2;
-      const maxDistance = window.innerHeight * 0.8 || 1;
-      let nextActive = panels[0];
-      let bestProgress = -1;
-      const progressMap = new Map();
-
-      panels.forEach((panel) => {
-        const rect = panel.getBoundingClientRect();
-        const panelCenter = rect.top + rect.height / 2;
-        const distance = Math.abs(panelCenter - viewportCenter);
-        const normalized = Math.min(distance / maxDistance, 1);
-        const linearProgress = Math.max(0, 1 - normalized);
-        const easedProgress = linearProgress === 0
-          ? 0
-          : Math.pow(linearProgress, 0.35);
-
-        progressMap.set(panel, easedProgress);
-        panel.style.setProperty('--reveal-progress', easedProgress.toFixed(3));
-
-        if (easedProgress > bestProgress) {
-          bestProgress = easedProgress;
-          nextActive = panel;
-        }
-      });
-
-      if (activePanel !== nextActive) {
-        activePanel = nextActive;
-        panels.forEach((panel) => {
-          panel.classList.toggle('visible', panel === activePanel);
-        });
-      }
-
-      if (activePanel) {
-        const activeProgress = progressMap.get(activePanel);
-        if (typeof activeProgress === 'number' && activeProgress < 0.999) {
-          activePanel.style.setProperty('--reveal-progress', '1');
-        }
-      }
-    };
-
-    const scheduleUpdate = () => {
-      if (!scheduled) {
-        scheduled = true;
-        requestAnimationFrame(updatePanels);
-      }
-    };
-
-    updatePanels();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate);
-  }
-
-  const intro = document.getElementById('intro');
-  const languageToggle = document.getElementById('language-toggle');
-  const textNodes = Array.from(document.querySelectorAll('[data-i18n]')).map((element) => ({
-    element,
-    key: element.getAttribute('data-i18n') || ''
-  }));
-  const altNodes = Array.from(document.querySelectorAll('[data-i18n-alt]')).map((element) => ({
-    element,
-    key: element.getAttribute('data-i18n-alt') || ''
-  }));
-  const ariaLabelNodes = Array.from(document.querySelectorAll('[data-i18n-aria-label]')).map((element) => ({
-    element,
-    key: element.getAttribute('data-i18n-aria-label') || ''
-  }));
-
+(() => {
   const translations = {
     en: {
-      htmlLang: 'en',
-      documentTitle: 'Sebastian Pasker - Portfolio',
-      intro: {
-        prefix: "Hello, I'm",
-        roles: [
-          ' Sebastian Pasker.',
-          ' a computer engineer.',
-          ' a backend developer.',
-          ' a Linux specialist.',
-          ' passionate about computing.'
-        ]
-      },
-      home: {
-        summary:
-          'I build reliable backends and automate Linux infrastructure for teams.'
-      },
-      languageToggle: {
-        text: 'EN',
-        label: 'Switch to Spanish',
-        tooltip: 'Switch to Spanish'
-      },
-      nav: {
-        home: 'Home',
-        projects: 'Projects',
-        skills: 'Skills',
-        hobbies: 'Hobbies',
-        contact: 'Contact',
-        open: 'Open navigation',
-        close: 'Close navigation'
-      },
-      buttons: {
-        viewProjects: 'Explore my work'
-      },
-      projects: {
-        title: 'My projects',
-        items: [
-          {
-            title: 'Gloria2 (WebGIS for aquaculture)',
-            description:
-              'Real-time WebGIS to monitor fish farm escapes using geolocation and spatial data pipelines.',
-            toolsLabel: 'Tools:',
-            tools: 'Mapbox GL JS · Node JS · GeoJSON · Shell Scripting · Copernicus',
-            link: 'View repository',
-            alt: 'Screenshot of the Gloria2 WebGIS monitoring dashboard'
-          },
-          {
-            title: 'Deepfish2 (WebGIS & biomass estimation)',
-            description:
-              'Research platform combining Django, Mapbox and MySQL to estimate fish biomass and classify species with marine biologists.',
-            toolsLabel: 'Tools:',
-            tools: 'Django · Mapbox GL JS · MySQL · GeoJSON · Data Science · Python',
-            link: 'View code',
-            alt: 'Preview of the Deepfish2 research platform'
-          },
-          {
-            title: 'BJJ Guide Fabric',
-            description:
-              'CLI tool that transforms instructional videos into structured study guides with diagrams and automation.',
-            toolsLabel: 'Tools:',
-            tools: 'Python · Fabric · FFmpeg · Markdown · Bash Scripting · GPT APIs',
-            link: 'Read the docs',
-            alt: 'Terminal output from the BJJ Guide Fabric CLI tool'
-          },
-          {
-            title: 'ROL Game (proyecto_SD)',
-            description:
-              'Event-driven architecture experiment focused on modular services, security and data integrity.',
-            toolsLabel: 'Tools:',
-            tools: 'Bash · Python · Kafka · JSON · Docker · Sockets',
-            link: 'View code',
-            alt: 'Architecture sketch of the ROL Game distributed system'
-          }
-        ]
-      },
-      skills: {
-        title: 'Skills',
-        languages: 'Programming languages',
-        frameworks: 'Frameworks & Platforms',
-        tools: 'Infrastructure & Tools'
-      },
-      hobbies: {
-        title: 'Hobbies',
-        items: [
-          {
-            title: 'Shell scripting & Linux tweaks',
-            description: 'Automating tasks and customizing my Linux setup to keep everything smooth.',
-            alt: 'Linux terminal running shell scripts'
-          },
-          {
-            title: 'Brazilian Jiu-Jitsu',
-            description: 'Practicing grappling to sharpen focus, resilience, and quick problem solving.',
-            alt: 'Brazilian Jiu-Jitsu training'
-          },
-          {
-            title: 'Hiking & trail routes',
-            description: 'Exploring routes and staying active outdoors whenever I can.',
-            alt: 'Hiking trail in the mountains'
-          }
-        ]
-      },
-      contact: {
-        title: "Let's Connect",
-        intro: "Choose the way you'd like to get in touch with me.",
-        email: {
-          heading: 'Email',
-          value: 'sebaspasker@gmail.com',
-          cta: 'Start an email'
-        },
-        github: {
-          heading: 'GitHub',
-          value: '@sebaspasker',
-          cta: 'Browse my repositories'
-        },
-        linkedin: {
-          heading: 'LinkedIn',
-          value: '/in/sebaspasker/',
-          cta: "Let's connect"
-        }
-      },
-      aria: {
-        primaryNav: 'Primary navigation',
-        previousSlide: 'Previous slide',
-        nextSlide: 'Next slide',
-        openGallery: 'Expand project gallery',
-        closeGallery: 'Close gallery'
-      }
+      'a11y.skipToContent': 'Skip to content',
+      'aria.primaryNav': 'Primary navigation',
+      'aria.openGallery': 'Open project screenshots',
+      'aria.galleryDialog': 'Project screenshots',
+      'aria.closeGallery': 'Close',
+      'aria.previousSlide': 'Previous screenshot',
+      'aria.nextSlide': 'Next screenshot',
+      'aria.themeToDark': 'Switch to dark theme',
+      'aria.themeToLight': 'Switch to light theme',
+      'aria.openMenu': 'Open menu',
+      'aria.closeMenu': 'Close menu',
+      documentTitle: 'Sebastian Pasker — Backend, Linux and WebGIS',
+      languageToggle: 'EN',
+      'languageToggle.label': 'Cambiar a español',
+      'languageToggle.tooltip': 'Cambiar a español',
+      'nav.work': 'Work',
+      'nav.about': 'About',
+      'nav.toolkit': 'Toolkit',
+      'nav.beyond': 'Hobbies',
+      'nav.contact': 'Contact',
+      'hero.kicker': 'Backend · Linux · Geospatial',
+      'hero.title': 'I build backends that survive contact with the real world.',
+      'hero.lede': 'Linux and backend specialist. I write Python services, automate my Linux environment, and turn marine and weather data into maps you can act on.',
+      'hero.ctaPrimary': 'Get in touch',
+      'hero.ctaSecondary': 'See the code',
+      'hero.meta.locationLabel': 'Based in',
+      'hero.meta.locationValue': 'Alicante, Spain',
+      'hero.meta.focusLabel': 'Working on',
+      'hero.meta.focusValue': 'Backends, Linux tooling, WebGIS',
+      'hero.meta.statusLabel': 'Studies',
+      'hero.meta.statusValue': 'Computer engineering, Universidad de Alicante',
+      'work.title': 'Selected work',
+      'work.items.0.title': 'Gloria2',
+      'work.items.0.role': 'Final degree project · Universidad de Alicante',
+      'work.items.0.description': 'Dashboard that maps fish farm escape risk along the Mediterranean coast, scoring each farm from wave height and weather data pulled from Copernicus Marine (CMEMS) and OpenWeather.',
+      'work.items.0.link': 'Repository',
+      'work.items.0.alt': 'Gloria2 monitoring map with live fish farm markers',
+      'work.items.1.title': 'Deepfish2',
+      'work.items.1.role': 'WebGIS · Django',
+      'work.items.1.description': 'Django WebGIS that takes AIS vessel data and Deepfish2 field records and renders them on a shared map. The dataset itself stays private.',
+      'work.items.1.link': 'Repository',
+      'work.items.1.alt': 'Deepfish2 research dashboard',
+      'work.items.2.title': 'BJJ Guide Fabric',
+      'work.items.2.role': 'Shell pipeline · Video to study guide',
+      'work.items.2.description': 'Shell pipeline built on Fabric that turns instructional MP4 videos into structured study guides and diagrams in Markdown and HTML.',
+      'work.items.2.link': 'Repository',
+      'work.items.2.alt': 'Study guide generated by the BJJ Guide Fabric pipeline',
+      'work.items.3.title': 'ROL Game',
+      'work.items.3.role': 'Distributed systems · University project',
+      'work.items.3.description': 'Multiplayer engine split into independent services — registry, engine, NPCs, weather — talking over Kafka, with certificate based encryption and a SQLite store.',
+      'work.items.3.link': 'Repository',
+      'work.items.3.alt': 'Architecture diagram of the ROL Game distributed system',
+      'work.items.4.title': 'dotfiles 2.0',
+      'work.items.4.role': 'Linux environment · Shell',
+      'work.items.4.description': 'My Linux environment as reproducible code: Hyprland, Waybar, fish, terminal tooling and a single install script.',
+      'work.items.4.link': 'Repository',
+      'work.items.4.alt': 'Tiling window manager running a custom Linux desktop',
+      'about.title': 'About',
+      'about.lead': 'I like systems I can reason about: a service that logs what it does, a server I can rebuild from a script, a map that answers a question in one glance.',
+      'about.body': 'My degree project at the Universidad de Alicante was marine research software: aquaculture risk data, third party APIs that go down, and a map that still has to be right on Monday morning. That is where I learned to prefer boring, observable systems over clever ones.',
+      'about.facts.0': 'Computer engineering, Universidad de Alicante',
+      'about.facts.1': 'Backend in Python, tooling on Linux',
+      'about.facts.2': 'Degree project: WebGIS for aquaculture risk monitoring',
+      'about.facts.3': 'Backend customer support N2 at Facephi, since 2026',
+      'about.facts.4': 'Technical support and backend for an energy-sector SaaS at NTT Data, 2024',
+      'about.facts.5': 'WebGIS and automation at Universidad de Alicante / Deepfish2, 2022-2023',
+      'toolkit.title': 'Toolkit',
+      'toolkit.groups.0.title': 'Languages',
+      'toolkit.groups.1.title': 'Backend & data',
+      'toolkit.groups.2.title': 'Linux & operations',
+      'toolkit.groups.3.title': 'Delivery & tooling',
+      'toolkit.groups.4.title': 'Spoken languages',
+      'toolkit.groups.0.note': 'What I write services in.',
+      'toolkit.groups.1.note': 'Where the data lives and how it moves.',
+      'toolkit.groups.2.note': 'The boxes I keep alive.',
+      'toolkit.groups.3.note': 'How code gets from my laptop to production.',
+      'toolkit.groups.4.note': 'How I work with people.',
+      'toolkit.groups.4.chips.0': 'Spanish (native)',
+      'toolkit.groups.4.chips.1': 'English (B2 Cambridge)',
+      'toolkit.groups.4.chips.2': 'Valencian (professional)',
+      'toolkit.groups.4.chips.3': 'Dutch (basic)',
+      'beyond.title': 'Hobbies',
+      'beyond.lead': 'The habits that keep the engineering honest.',
+      'beyond.items.0.title': 'Linux, rebuilt',
+      'beyond.items.0.description': 'Rewriting my environment until the boot-to-work path is a single script. Most of my shell tooling starts as a personal annoyance.',
+      'beyond.items.0.alt': 'Custom Linux desktop with a tiling window manager',
+      'beyond.items.1.title': 'Brazilian Jiu-Jitsu',
+      'beyond.items.1.description': 'Grappling teaches the same thing debugging does: find the position first, the solution second.',
+      'beyond.items.1.alt': 'Brazilian Jiu-Jitsu training session',
+      'beyond.items.2.title': 'Rowing and mountains',
+      'beyond.items.2.description': 'Rowing at RCRA and long trail routes around Alicante. Both are exercises in pacing.',
+      'beyond.items.2.alt': 'Mountain trail above Alicante',
+      'contact.title': "Let's talk",
+      'contact.lead': 'Backend work, Linux automation or geospatial tooling: if it involves data that has to be right, I am interested.',
+      'contact.cta': 'Email me',
+      'contact.links.0.label': 'Email',
+      'contact.links.1.label': 'GitHub',
+      'contact.links.2.label': 'LinkedIn'
     },
     es: {
-      htmlLang: 'es',
-      documentTitle: 'Sebastian Pasker - Portafolio',
-      intro: {
-        prefix: 'Hola, soy',
-        roles: [
-          ' Sebastian Pasker.',
-          ' un ingeniero informático.',
-          ' un desarrollador backend.',
-          ' un especialista en Linux.',
-          ' un apasionado de la informática.'
-        ]
-      },
-      home: {
-        summary:
-          'Construyo backends fiables y automatizo infraestructura Linux para equipos.'
-      },
-      languageToggle: {
-        text: 'ES',
-        label: 'Cambiar a inglés',
-        tooltip: 'Cambiar a inglés'
-      },
-      nav: {
-        home: 'Inicio',
-        projects: 'Proyectos',
-        skills: 'Habilidades',
-        hobbies: 'Pasatiempos',
-        contact: 'Contacto',
-        open: 'Abrir navegación',
-        close: 'Cerrar navegación'
-      },
-      buttons: {
-        viewProjects: 'Explora mi trabajo'
-      },
-      projects: {
-        title: 'Mis proyectos',
-        items: [
-          {
-            title: 'Gloria2 (WebGIS para acuicultura)',
-            description:
-              'WebGIS en tiempo real para monitorizar fugas en piscifactorías usando geolocalización y flujos de datos espaciales.',
-            toolsLabel: 'Herramientas:',
-            tools: 'Mapbox GL JS · Node JS · GeoJSON · Shell Scripting · Copernicus',
-            link: 'Ver repositorio',
-            alt: 'Panel de monitorización de Gloria2 WebGIS'
-          },
-          {
-            title: 'Deepfish2 (WebGIS y estimación de biomasa)',
-            description:
-              'Plataforma de investigación que combina Django, Mapbox y explotación de datos para estimar biomasa y clasificar especies junto a biólogos marinos.',
-            toolsLabel: 'Herramientas:',
-            tools: 'Django · Mapbox GL JS · MySQL · GeoJSON · Data Science · Python',
-            link: 'Ver código',
-            alt: 'Vista previa de la plataforma de investigación Deepfish2'
-          },
-          {
-            title: 'BJJ Guide Fabric',
-            description:
-              'Herramienta CLI que transforma vídeos instruccionales en guías de estudio estructuradas con diagramas y automatizaciones.',
-            toolsLabel: 'Herramientas:',
-            tools: 'Python · Fabric · FFmpeg · Markdown · Bash Scripting · GPT APIs',
-            link: 'Leer la documentación',
-            alt: 'Salida en terminal de la herramienta CLI BJJ Guide Fabric'
-          },
-          {
-            title: 'ROL Game (proyecto_SD)',
-            description:
-              'Experimento de arquitectura dirigida por eventos centrado en servicios modulares, seguridad e integridad de datos.',
-            toolsLabel: 'Herramientas:',
-            tools: 'Bash · Python · Kafka · JSON · Docker · Sockets',
-            link: 'Ver código',
-            alt: 'Esquema de arquitectura del sistema distribuido ROL Game'
-          }
-        ]
-      },
-      skills: {
-        title: 'Habilidades clave',
-        languages: 'Lenguajes de programación',
-        frameworks: 'Frameworks y plataformas',
-        tools: 'Infraestructura y herramientas'
-      },
-      hobbies: {
-        title: 'Pasatiempos',
-        items: [
-          {
-            title: 'Shell scripting y ajustes en Linux',
-            description:
-              'Automatizo tareas y personalizo mi equipo Linux para que funcione de forma fluida.',
-            alt: 'Terminal de Linux ejecutando scripts de shell'
-          },
-          {
-            title: 'Brazilian Jiu-Jitsu',
-            description:
-              'Entrenamiento de grappling para potenciar la concentración, la resiliencia y la resolución rápida de problemas.',
-            alt: 'Entrenamiento de Brazilian Jiu-Jitsu'
-          },
-          {
-            title: 'Senderismo',
-            description:
-              'Me encanta hacer rutas y disfrutar del aire libre siempre que puedo.',
-            alt: 'Ruta de senderismo en la montaña'
-          }
-        ]
-      },
-      contact: {
-        title: 'Conectemos',
-        intro: 'Elige la forma que prefieras para ponerte en contacto conmigo.',
-        email: {
-          heading: 'Correo electrónico',
-          value: 'sebaspasker@gmail.com',
-          cta: 'Empezar un correo'
-        },
-        github: {
-          heading: 'GitHub',
-          value: '@sebaspasker',
-          cta: 'Explora mis repositorios'
-        },
-        linkedin: {
-          heading: 'LinkedIn',
-          value: '/in/sebaspasker/',
-          cta: 'Conectemos'
-        }
-      },
-      aria: {
-        primaryNav: 'Navegación principal',
-        previousSlide: 'Diapositiva anterior',
-        nextSlide: 'Siguiente diapositiva',
-        openGallery: 'Ampliar galería del proyecto',
-        closeGallery: 'Cerrar galería'
-      }
+      'a11y.skipToContent': 'Saltar al contenido',
+      'aria.primaryNav': 'Navegación principal',
+      'aria.openGallery': 'Abrir capturas del proyecto',
+      'aria.galleryDialog': 'Capturas del proyecto',
+      'aria.closeGallery': 'Cerrar',
+      'aria.previousSlide': 'Captura anterior',
+      'aria.nextSlide': 'Captura siguiente',
+      'aria.themeToDark': 'Cambiar al tema oscuro',
+      'aria.themeToLight': 'Cambiar al tema claro',
+      'aria.openMenu': 'Abrir menú',
+      'aria.closeMenu': 'Cerrar menú',
+      documentTitle: 'Sebastian Pasker — Backend, Linux y WebGIS',
+      languageToggle: 'ES',
+      'languageToggle.label': 'Switch to English',
+      'languageToggle.tooltip': 'Switch to English',
+      'nav.work': 'Trabajo',
+      'nav.about': 'Sobre mí',
+      'nav.toolkit': 'Herramientas',
+      'nav.beyond': 'Aficiones',
+      'nav.contact': 'Contacto',
+      'hero.kicker': 'Backend · Linux · Geoespacial',
+      'hero.title': 'Construyo backends que aguantan el mundo real.',
+      'hero.lede': 'Especialista en Linux y backend. Escribo servicios en Python, automatizo mi entorno Linux y convierto datos marinos y meteorológicos en mapas sobre los que se puede decidir.',
+      'hero.ctaPrimary': 'Hablemos',
+      'hero.ctaSecondary': 'Ver el código',
+      'hero.meta.locationLabel': 'Ubicación',
+      'hero.meta.locationValue': 'Alicante, España',
+      'hero.meta.focusLabel': 'En qué trabajo',
+      'hero.meta.focusValue': 'Backends, herramientas Linux, WebGIS',
+      'hero.meta.statusLabel': 'Estudios',
+      'hero.meta.statusValue': 'Ingeniería Informática, Universidad de Alicante',
+      'work.title': 'Trabajo seleccionado',
+      'work.items.0.title': 'Gloria2',
+      'work.items.0.role': 'Trabajo de fin de grado · Universidad de Alicante',
+      'work.items.0.description': 'Cuadro de mando que sitúa en el mapa el riesgo de escape de las piscifactorías de la costa mediterránea, puntuando cada instalación a partir de la altura de la ola y datos meteorológicos de Copernicus Marine (CMEMS) y OpenWeather.',
+      'work.items.0.link': 'Repositorio',
+      'work.items.0.alt': 'Mapa de monitorización de Gloria2 con marcadores activos de piscifactorías',
+      'work.items.1.title': 'Deepfish2',
+      'work.items.1.role': 'WebGIS · Django',
+      'work.items.1.description': 'WebGIS en Django que toma información AIS de embarcaciones y registros de campo de Deepfish2 y los representa en un mapa común. Los datos en sí no son públicos.',
+      'work.items.1.link': 'Repositorio',
+      'work.items.1.alt': 'Panel de investigación de Deepfish2',
+      'work.items.2.title': 'BJJ Guide Fabric',
+      'work.items.2.role': 'Pipeline de shell · De vídeo a guía de estudio',
+      'work.items.2.description': 'Pipeline de shell sobre Fabric que convierte vídeos instruccionales en MP4 en guías de estudio estructuradas y diagramas, en Markdown y HTML.',
+      'work.items.2.link': 'Repositorio',
+      'work.items.2.alt': 'Guía de estudio generada por el pipeline BJJ Guide Fabric',
+      'work.items.3.title': 'ROL Game',
+      'work.items.3.role': 'Sistemas distribuidos · Proyecto universitario',
+      'work.items.3.description': 'Motor multijugador repartido en servicios independientes — registro, motor, NPCs, meteorología — que se comunican por Kafka, con cifrado por certificados y almacenamiento en SQLite.',
+      'work.items.3.link': 'Repositorio',
+      'work.items.3.alt': 'Diagrama de arquitectura del sistema distribuido ROL Game',
+      'work.items.4.title': 'dotfiles 2.0',
+      'work.items.4.role': 'Entorno Linux · Shell',
+      'work.items.4.description': 'Mi entorno Linux como código reproducible: Hyprland, Waybar, fish, herramientas de terminal y un único script de instalación.',
+      'work.items.4.link': 'Repositorio',
+      'work.items.4.alt': 'Gestor de ventanas en mosaico ejecutando un escritorio Linux personalizado',
+      'about.title': 'Sobre mí',
+      'about.lead': 'Me gustan los sistemas que puedo razonar: un servicio que registra lo que hace, un servidor que puedo reconstruir con un script, un mapa que responde a una pregunta de un vistazo.',
+      'about.body': 'Mi trabajo de fin de grado en la Universidad de Alicante fue software de investigación marina: datos de riesgo en acuicultura, APIs de terceros que se caen y un mapa que el lunes por la mañana tiene que seguir estando bien. Ahí aprendí a preferir los sistemas aburridos y observables a los ingeniosos.',
+      'about.facts.0': 'Ingeniería Informática, Universidad de Alicante',
+      'about.facts.1': 'Backend en Python, herramientas en Linux',
+      'about.facts.2': 'TFG: WebGIS de riesgo en acuicultura',
+      'about.facts.3': 'Soporte backend N2 en Facephi, desde 2026',
+      'about.facts.4': 'Soporte técnico y backend para un SaaS de energía en NTT Data, 2024',
+      'about.facts.5': 'WebGIS y automatización en Universidad de Alicante / Deepfish2, 2022-2023',
+      'toolkit.title': 'Herramientas',
+      'toolkit.groups.0.title': 'Lenguajes',
+      'toolkit.groups.1.title': 'Backend y datos',
+      'toolkit.groups.2.title': 'Linux y operaciones',
+      'toolkit.groups.3.title': 'Entrega y herramientas',
+      'toolkit.groups.4.title': 'Idiomas',
+      'toolkit.groups.0.note': 'Donde escribo servicios.',
+      'toolkit.groups.1.note': 'Dónde viven los datos y cómo se mueven.',
+      'toolkit.groups.2.note': 'Las máquinas que mantengo vivas.',
+      'toolkit.groups.3.note': 'Cómo el código pasa de mi portátil a producción.',
+      'toolkit.groups.4.note': 'Cómo trabajo con personas.',
+      'toolkit.groups.4.chips.0': 'Español (nativo)',
+      'toolkit.groups.4.chips.1': 'Inglés (B2 Cambridge)',
+      'toolkit.groups.4.chips.2': 'Valenciano (profesional)',
+      'toolkit.groups.4.chips.3': 'Neerlandés (básico)',
+      'beyond.title': 'Aficiones',
+      'beyond.lead': 'Las costumbres que mantienen la ingeniería honesta.',
+      'beyond.items.0.title': 'Linux, reconstruido',
+      'beyond.items.0.description': 'Reescribo mi entorno hasta que pasar de arrancar a trabajar sea un único script. La mayoría de mis herramientas de shell empiezan como una molestia personal.',
+      'beyond.items.0.alt': 'Escritorio Linux personalizado con gestor de ventanas en mosaico',
+      'beyond.items.1.title': 'Brazilian Jiu-Jitsu',
+      'beyond.items.1.description': 'El grappling enseña lo mismo que depurar: primero encuentra la posición, después la solución.',
+      'beyond.items.1.alt': 'Entrenamiento de Brazilian Jiu-Jitsu',
+      'beyond.items.2.title': 'Remo y montaña',
+      'beyond.items.2.description': 'Remo en el RCRA y rutas largas por Alicante. Ambas cosas son ejercicios de ritmo.',
+      'beyond.items.2.alt': 'Sendero de montaña sobre Alicante',
+      'contact.title': 'Hablemos',
+      'contact.lead': 'Backend, automatización Linux o herramientas geoespaciales: si implica datos que tienen que estar bien, me interesa.',
+      'contact.cta': 'Escríbeme',
+      'contact.links.0.label': 'Email',
+      'contact.links.1.label': 'GitHub',
+      'contact.links.2.label': 'LinkedIn'
     }
   };
 
-  let currentLanguage = 'en';
-
-  const getNestedValue = (source, path) => {
-    if (!source || typeof path !== 'string') {
-      return undefined;
-    }
-    return path.split('.').reduce((current, segment) => {
-      if (current === undefined || current === null) {
-        return undefined;
-      }
-      if (Array.isArray(current)) {
-        const index = Number(segment);
-        if (Number.isNaN(index) || index < 0 || index >= current.length) {
-          return undefined;
-        }
-        return current[index];
-      }
-      return current[segment];
-    }, source);
+  const galleries = {
+    0: ['gloria_01.webp', 'gloria_02.webp', 'gloria_03.webp', 'gloria_04.webp', 'gloria_05.webp'],
+    1: ['webgis_01.webp', 'webgis_02.webp', 'webgis_03.webp', 'webgis_04.webp', 'webgis_05.webp'],
+    2: ['bjj_01.webp'],
+    3: ['sd_02.webp', 'sd_01.webp'],
+    4: ['hobby_linux.webp']
   };
 
-  const typingDurations = {
-    type: 60,
-    delete: 40,
-    hold: 1500,
-    gap: 360
-  };
+  const focusableSelector = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(',');
 
-  let typingLanguage = currentLanguage;
-  let roleIndex = 0;
-  let charIndex = 0;
-  let deleting = false;
-  let nextTypingFrame = 0;
+  let language = getInitialLanguage();
+  let currentProject = 0;
+  let currentSlide = 0;
+  let lastFocusedShot = null;
+  let menuOpen = false;
 
-  const resetTyping = (lang) => {
-    typingLanguage = lang;
-    roleIndex = 0;
-    charIndex = 0;
-    deleting = false;
-    nextTypingFrame = 0;
-    if (intro) {
-      intro.textContent = '';
+  function storageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      return null;
     }
-  };
-
-  const typeLoop = (timestamp) => {
-    if (!intro) {
-      return;
-    }
-
-    if (!nextTypingFrame) {
-      nextTypingFrame = timestamp;
-    }
-
-    if (timestamp < nextTypingFrame) {
-      requestAnimationFrame(typeLoop);
-      return;
-    }
-
-    const config = translations[typingLanguage]?.intro;
-    const roles = Array.isArray(config?.roles) && config.roles.length ? config.roles : [''];
-    const prefix = typeof config?.prefix === 'string' ? config.prefix : '';
-    const currentRole = roles[roleIndex % roles.length];
-    const fullText = `${prefix}${currentRole}`;
-
-    if (!deleting) {
-      if (charIndex < fullText.length) {
-        charIndex += 1;
-        intro.textContent = fullText.slice(0, charIndex);
-        nextTypingFrame = timestamp + typingDurations.type;
-        if (charIndex === fullText.length) {
-          deleting = true;
-          nextTypingFrame = timestamp + typingDurations.hold;
-        }
-      } else {
-        deleting = true;
-        nextTypingFrame = timestamp + typingDurations.hold;
-      }
-    } else if (charIndex > prefix.length) {
-      charIndex -= 1;
-      intro.textContent = fullText.slice(0, charIndex);
-      if (charIndex === prefix.length) {
-        intro.textContent = prefix;
-        deleting = false;
-        roleIndex = (roleIndex + 1) % roles.length;
-        nextTypingFrame = timestamp + typingDurations.gap;
-      } else {
-        nextTypingFrame = timestamp + typingDurations.delete;
-      }
-    } else {
-      deleting = false;
-      roleIndex = (roleIndex + 1) % roles.length;
-      charIndex = prefix.length;
-      intro.textContent = prefix;
-      nextTypingFrame = timestamp + typingDurations.type;
-    }
-
-    requestAnimationFrame(typeLoop);
-  };
-
-  if (intro) {
-    resetTyping(currentLanguage);
-    requestAnimationFrame(typeLoop);
   }
 
-  const nav = document.querySelector('.nav-index');
-  const toggleBtn = document.getElementById('menu-toggle');
-  const navLinks = nav ? nav.querySelectorAll('a') : [];
-  let updateNavState;
-  let refreshLavaConfig = () => {};
+  function storageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {}
+  }
 
-  const updateMenuButtonLabel = (isOpen) => {
-    if (!toggleBtn) {
-      return;
-    }
-    const navStrings = translations[currentLanguage]?.nav;
-    if (!navStrings) {
-      return;
-    }
-    const label = isOpen ? navStrings.close : navStrings.open;
-    toggleBtn.setAttribute('aria-label', label);
-    toggleBtn.setAttribute('title', label);
-  };
+  function getInitialLanguage() {
+    const stored = storageGet('pref-lang');
+    if (stored === 'en' || stored === 'es') return stored;
+    return navigator.language && navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+  }
 
-  if (nav && toggleBtn) {
-    const setNavState = (isOpen) => {
-      nav.classList.toggle('open', isOpen);
-      document.body.classList.toggle('nav-open', isOpen);
-      toggleBtn.setAttribute('aria-expanded', String(isOpen));
-      updateMenuButtonLabel(isOpen);
-      toggleBtn.textContent = isOpen ? '✕' : '☰';
+  function text(key) {
+    return translations[language][key] || translations.en[key] || '';
+  }
+
+  function checkTranslationKeys() {
+    if (location.hostname !== 'localhost') return;
+    const enKeys = Object.keys(translations.en);
+    const esKeys = Object.keys(translations.es);
+    const missingEs = enKeys.filter((key) => !(key in translations.es));
+    const missingEn = esKeys.filter((key) => !(key in translations.en));
+    if (missingEs.length) console.warn('Missing ES translations:', missingEs.join(', '));
+    if (missingEn.length) console.warn('Missing EN translations:', missingEn.join(', '));
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = language;
+    document.title = text('documentTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      const value = text(node.dataset.i18n);
+      if (value) node.textContent = value;
+    });
+
+    document.querySelectorAll('[data-i18n-alt]').forEach((node) => {
+      const value = text(node.dataset.i18nAlt);
+      if (value) node.setAttribute('alt', value);
+    });
+
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((node) => {
+      const value = text(node.dataset.i18nAriaLabel);
+      if (value) node.setAttribute('aria-label', value);
+    });
+
+    const languageToggle = document.getElementById('language-toggle');
+    if (languageToggle) {
+      languageToggle.textContent = text('languageToggle');
+      languageToggle.setAttribute('aria-label', text('languageToggle.label'));
+      languageToggle.setAttribute('title', text('languageToggle.tooltip'));
+    }
+
+    updateThemeToggle();
+    updateMenuState(false);
+    updateLightboxLabels();
+  }
+
+  function initLanguageToggle() {
+    const button = document.getElementById('language-toggle');
+    if (!button) return;
+    button.addEventListener('click', () => {
+      language = language === 'en' ? 'es' : 'en';
+      storageSet('pref-lang', language);
+      applyTranslations();
+    });
+  }
+
+  function currentTheme() {
+    return document.body.classList.contains('dark') ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme) {
+    document.body.classList.toggle('dark', theme === 'dark');
+    updateThemeToggle();
+  }
+
+  function updateThemeToggle() {
+    const button = document.getElementById('theme-toggle');
+    if (!button) return;
+    const dark = currentTheme() === 'dark';
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', text(dark ? 'aria.themeToLight' : 'aria.themeToDark'));
+  }
+
+  function initTheme() {
+    const stored = storageGet('pref-theme');
+    if (stored === 'dark' || stored === 'light') applyTheme(stored);
+    else updateThemeToggle();
+
+    const button = document.getElementById('theme-toggle');
+    if (button) {
+      button.addEventListener('click', () => {
+        const nextTheme = currentTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        storageSet('pref-theme', nextTheme);
+      });
+    }
+
+    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    if (!media) return;
+    const onChange = (event) => {
+      if (!storageGet('pref-theme')) applyTheme(event.matches ? 'dark' : 'light');
     };
+    if (media.addEventListener) media.addEventListener('change', onChange);
+    else if (media.addListener) media.addListener(onChange);
+  }
 
-    updateNavState = setNavState;
-    setNavState(false);
+  function updateMenuState(open) {
+    const nav = document.getElementById('primary-nav');
+    const button = document.getElementById('menu-toggle');
+    const topbar = button ? button.closest('.topbar') : null;
+    menuOpen = open;
+    if (nav) {
+      nav.classList.toggle('open', open);
+      nav.classList.toggle('is-open', open);
+    }
+    if (topbar) topbar.classList.toggle('is-open', open);
+    document.body.classList.toggle('nav-open', open);
+    if (button) {
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', text(open ? 'aria.closeMenu' : 'aria.openMenu'));
+    }
+  }
 
-    toggleBtn.addEventListener('click', () => {
-      setNavState(!nav.classList.contains('open'));
-    });
-
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 768) {
-        setNavState(false);
-      }
-    });
-
+  function initMenu() {
+    const nav = document.getElementById('primary-nav');
+    const button = document.getElementById('menu-toggle');
+    if (button) {
+      button.addEventListener('click', () => updateMenuState(!menuOpen));
+    }
+    if (nav) {
+      nav.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', () => updateMenuState(false));
+      });
+    }
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        setNavState(false);
-      }
+      if (event.key === 'Escape' && menuOpen) updateMenuState(false);
     });
   }
 
-  navLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      if (typeof updateNavState === 'function') {
-        updateNavState(false);
-      }
+  function setActiveNav(id) {
+    const nav = document.getElementById('primary-nav');
+    if (!nav) return;
+    nav.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
     });
-  });
-
-  const linkMap = new Map();
-  navLinks.forEach((link) => {
-    const target = link.getAttribute('href');
-    if (target && target.startsWith('#')) {
-      linkMap.set(target.slice(1), link);
-    }
-  });
-
-  const firstLink = navLinks[0];
-  if (firstLink) {
-    firstLink.classList.add('active');
   }
 
-  const setupCarousel = (sectionId) => {
-    const section = document.getElementById(sectionId);
-    if (!section) {
-      return;
-    }
+  function initActiveNav() {
+    const nav = document.getElementById('primary-nav');
+    if (!nav || !('IntersectionObserver' in window)) return;
+    const sections = Array.from(nav.querySelectorAll('a[href^="#"]'))
+      .map((link) => document.getElementById(link.getAttribute('href').slice(1)))
+      .filter(Boolean);
+    if (!sections.length) return;
 
-    const carouselView = section.querySelector('.carousel-view');
-    const carousel = carouselView ? carouselView.querySelector('.carousel') : null;
-    const dotsContainer = document.getElementById(`${sectionId}-dots`);
-    const wrapper = section.querySelector('.carousel-wrapper');
-    const leftArrow = section.querySelector('.arrow.left');
-    const rightArrow = section.querySelector('.arrow.right');
-
-    if (!carouselView || !carousel || !dotsContainer || !wrapper || !leftArrow || !rightArrow) {
-      return;
-    }
-
-    const items = Array.from(carousel.querySelectorAll('.item'));
-    if (!items.length) {
-      return;
-    }
-
-    dotsContainer.innerHTML = '';
-    let index = 0;
-    let dots = [];
-
-    const normalizeIndex = (value) => {
-      const total = items.length;
-      return ((value % total) + total) % total;
-    };
-
-    const updateDots = () => {
-      dots.forEach((dotElement, dotIndex) => {
-        dotElement.classList.toggle('active', dotIndex === index);
+    const visible = new Map();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.intersectionRatio);
+        else visible.delete(entry.target.id);
       });
-    };
-
-    const prefersReducedMotion = window.matchMedia
-      ? window.matchMedia('(prefers-reduced-motion: reduce)')
-      : { matches: false };
-
-    const scrollToItem = (targetIndex) => {
-      const targetItem = items[targetIndex];
-      if (!targetItem) {
-        return;
-      }
-
-      const styles = window.getComputedStyle(targetItem);
-      const marginLeft = parseFloat(styles.marginLeft) || 0;
-      const rawLeft = targetItem.offsetLeft - marginLeft;
-      const maxScrollLeft = Math.max(carouselView.scrollWidth - carouselView.clientWidth, 0);
-      const targetLeft = Math.min(Math.max(rawLeft, 0), maxScrollLeft);
-
-      if (prefersReducedMotion.matches || typeof carouselView.scrollTo !== 'function') {
-        carouselView.scrollLeft = targetLeft;
-      } else {
-        carouselView.scrollTo({ left: targetLeft, behavior: 'smooth' });
-      }
-    };
-
-    const setActiveIndex = (targetIndex, { scroll = true } = {}) => {
-      index = normalizeIndex(targetIndex);
-      if (scroll) {
-        scrollToItem(index);
-      }
-      updateDots();
-    };
-
-    items.forEach((_, itemIndex) => {
-      const dot = document.createElement('span');
-      dot.className = 'dot';
-      dot.addEventListener('click', () => {
-        setActiveIndex(itemIndex);
-      });
-      dotsContainer.appendChild(dot);
-    });
-
-    dots = Array.from(dotsContainer.querySelectorAll('.dot'));
-
-    const findClosestIndex = () => {
-      let closestIndex = 0;
-      let closestDistance = Infinity;
-      const viewportCenter = carouselView.scrollLeft + (carouselView.clientWidth / 2);
-
-      items.forEach((item, itemIndex) => {
-        const itemCenter = item.offsetLeft + (item.offsetWidth / 2);
-        const distance = Math.abs(itemCenter - viewportCenter);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestIndex = itemIndex;
+      let bestId = null;
+      let bestRatio = -1;
+      visible.forEach((ratio, id) => {
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestId = id;
         }
       });
+      if (bestId) setActiveNav(bestId);
+    }, { rootMargin: '-25% 0px -55% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] });
 
-      return closestIndex;
-    };
+    sections.forEach((section) => observer.observe(section));
+    setActiveNav((location.hash || '#top').slice(1));
+  }
 
-    leftArrow.addEventListener('click', () => {
-      setActiveIndex(index - 1);
-    });
+  function galleryFor(projectIndex) {
+    return galleries[projectIndex] || [];
+  }
 
-    rightArrow.addEventListener('click', () => {
-      setActiveIndex(index + 1);
-    });
+  function galleryAlt(projectIndex) {
+    return text(`work.items.${projectIndex}.alt`);
+  }
 
-    wrapper.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') {
-        setActiveIndex(index - 1);
-      } else if (event.key === 'ArrowRight') {
-        setActiveIndex(index + 1);
-      }
-    });
+  function imagePath(fileName) {
+    return `imgs/${fileName}`;
+  }
 
-    carouselView.addEventListener('scroll', () => {
-      const newIndex = findClosestIndex();
-      if (newIndex !== index) {
-        setActiveIndex(newIndex, { scroll: false });
-      }
-    });
-
-    window.addEventListener('resize', () => {
-      setActiveIndex(index);
-    });
-
-    setActiveIndex(0, { scroll: false });
-  };
-
-  setupCarousel('projects');
-  setupCarousel('hobbies');
-
-  const projectImageSets = [
-    [
-      {
-        preview: 'imgs/gloria_01.png',
-        full: 'imgs/gloria_01.png'
-      },
-      {
-        preview: 'imgs/gloria_02.png',
-        full: 'imgs/gloria_02.png'
-      },
-      {
-        preview: 'imgs/gloria_03.png',
-        full: 'imgs/gloria_03.png'
-      },
-      {
-        preview: 'imgs/gloria_04.png',
-        full: 'imgs/gloria_04.png'
-      },
-      {
-        preview: 'imgs/gloria_05.png',
-        full: 'imgs/gloria_05.png'
-      }
-    ],
-    [
-      {
-        preview: 'imgs/webgis_01.png',
-        full: 'imgs/webgis_01.png'
-      },
-      {
-        preview: 'imgs/webgis_02.jpeg',
-        full: 'imgs/webgis_02.jpeg'
-      },
-      {
-        preview: 'imgs/webgis_03.jpeg',
-        full: 'imgs/webgis_03.jpeg'
-      },
-      {
-        preview: 'imgs/webgis_04.png',
-        full: 'imgs/webgis_04.png'
-      },
-      {
-        preview: 'imgs/webgis_05.png',
-        full: 'imgs/webgis_05.png'
-      }
-    ],
-    [
-      {
-        preview: 'imgs/bjj_02.png',
-        full: 'imgs/bjj_01.svg'
-      },
-    ],
-    [
-      {
-        preview: 'imgs/sd_02.png',
-        full: 'imgs/sd_02.png'
-      },
-      {
-        preview: 'imgs/sd_01.png',
-        full: 'imgs/sd_01.png'
-      }
-    ]
-  ];
-
-  const projectGalleries = Array.from(document.querySelectorAll('.project-gallery'));
-  const lightbox = document.getElementById('project-lightbox');
-  const lightboxImage = lightbox ? lightbox.querySelector('.lightbox-image') : null;
-  const lightboxClose = lightbox ? lightbox.querySelector('.lightbox-close') : null;
-  const lightboxPrev = lightbox ? lightbox.querySelector('.lightbox-arrow.left') : null;
-  const lightboxNext = lightbox ? lightbox.querySelector('.lightbox-arrow.right') : null;
-  const lightboxBackdrop = lightbox ? lightbox.querySelector('.lightbox-backdrop') : null;
-
-  let activeGalleryIndex = null;
-  let activeImageIndex = 0;
-  let lastFocusedElement = null;
-
-  const galleryFrameSizes = new Map();
-  const pendingFrameLoads = new Set();
-
-  if (lightboxImage) {
-    lightboxImage.addEventListener('load', () => {
-      if (
-        !lightbox ||
-        lightboxImage.naturalWidth <= 0 ||
-        lightboxImage.naturalHeight <= 0
-      ) {
-        return;
-      }
-
-      applyLightboxFrame(lightboxImage.naturalWidth, lightboxImage.naturalHeight);
+  function updateShotCounts() {
+    document.querySelectorAll('.work-row[data-project-index]').forEach((row) => {
+      const projectIndex = Number(row.dataset.projectIndex);
+      const count = galleryFor(projectIndex).length;
+      const counter = row.querySelector('.work-shot-count');
+      if (counter && count) counter.textContent = `1 / ${count}`;
     });
   }
 
-  const applyLightboxFrame = (width, height) => {
-    if (!lightbox) {
-      return;
+  function updateLightboxLabels() {
+    const lightbox = document.getElementById('project-lightbox');
+    if (!lightbox) return;
+    const dialog = lightbox.querySelector('.lightbox-dialog');
+    const close = lightbox.querySelector('.lightbox-close');
+    const previous = lightbox.querySelector('.lightbox-arrow.left');
+    const next = lightbox.querySelector('.lightbox-arrow.right');
+    if (dialog) dialog.setAttribute('aria-label', text('aria.galleryDialog'));
+    if (close) close.setAttribute('aria-label', text('aria.closeGallery'));
+    if (previous) previous.setAttribute('aria-label', text('aria.previousSlide'));
+    if (next) next.setAttribute('aria-label', text('aria.nextSlide'));
+  }
+
+  function updateLightbox() {
+    const lightbox = document.getElementById('project-lightbox');
+    if (!lightbox) return;
+    const gallery = galleryFor(currentProject);
+    const image = lightbox.querySelector('.lightbox-image');
+    const counter = lightbox.querySelector('.lightbox-counter');
+    if (!gallery.length) return;
+
+    const src = imagePath(gallery[currentSlide]);
+    if (image) {
+      image.src = src;
+      image.alt = galleryAlt(currentProject);
     }
+    if (counter) counter.textContent = `${currentSlide + 1} / ${gallery.length}`;
 
-    if (typeof width === 'number' && Number.isFinite(width) && width > 0) {
-      lightbox.style.setProperty('--lightbox-width', `${width}px`);
-    }
+    const nextImage = new Image();
+    nextImage.src = imagePath(gallery[(currentSlide + 1) % gallery.length]);
+  }
 
-    if (typeof height === 'number' && Number.isFinite(height) && height > 0) {
-      lightbox.style.setProperty('--lightbox-height', `${height}px`);
-    }
-
-    if (
-      typeof width === 'number' &&
-      Number.isFinite(width) &&
-      width > 0 &&
-      typeof height === 'number' &&
-      Number.isFinite(height) &&
-      height > 0
-    ) {
-      lightbox.style.setProperty('--lightbox-aspect', `${width} / ${height}`);
-    }
-  };
-
-  const applyGalleryFrameDimensions = (galleryIndex, width, height) => {
-    if (
-      typeof width !== 'number' ||
-      typeof height !== 'number' ||
-      !Number.isFinite(width) ||
-      !Number.isFinite(height) ||
-      width <= 0 ||
-      height <= 0
-    ) {
-      return;
-    }
-
-    const gallery = projectGalleries[galleryIndex];
-    if (!gallery) {
-      return;
-    }
-
-    galleryFrameSizes.set(galleryIndex, { width, height });
-
-    const previewButton = gallery.querySelector('.gallery-preview');
-    if (previewButton) {
-      previewButton.style.setProperty('--frame-width', `${width}px`);
-      previewButton.style.setProperty('--frame-aspect', `${width} / ${height}`);
-    }
-
-    if (activeGalleryIndex === galleryIndex) {
-      applyLightboxFrame(width, height);
-    }
-  };
-
-  const initGalleryFrame = (galleryIndex) => {
-    if (galleryFrameSizes.has(galleryIndex) || pendingFrameLoads.has(galleryIndex)) {
-      return;
-    }
-
-    const gallery = projectGalleries[galleryIndex];
-    const images = projectImageSets[galleryIndex] || [];
-
-    if (!gallery || !images.length) {
-      return;
-    }
-
-    const firstImage = images[0];
-    const previewSrc = firstImage?.preview || firstImage?.full;
-
-    if (!previewSrc) {
-      return;
-    }
-
-    const previewButton = gallery.querySelector('.gallery-preview');
-    const previewImage = previewButton
-      ? previewButton.querySelector('.project-image')
-      : null;
-
-    const handlePreviewLoad = () => {
-      if (
-        previewImage &&
-        previewImage.naturalWidth > 0 &&
-        previewImage.naturalHeight > 0 &&
-        !galleryFrameSizes.has(galleryIndex)
-      ) {
-        applyGalleryFrameDimensions(
-          galleryIndex,
-          previewImage.naturalWidth,
-          previewImage.naturalHeight
-        );
-      }
-    };
-
-    if (previewImage) {
-      if (previewImage.complete) {
-        handlePreviewLoad();
-      } else {
-        previewImage.addEventListener('load', handlePreviewLoad, { once: true });
-      }
-    }
-
-    if (galleryFrameSizes.has(galleryIndex)) {
-      return;
-    }
-
-    pendingFrameLoads.add(galleryIndex);
-
-    const loader = new Image();
-    loader.decoding = 'async';
-
-    const finalize = () => {
-      pendingFrameLoads.delete(galleryIndex);
-
-      if (
-        loader.naturalWidth > 0 &&
-        loader.naturalHeight > 0 &&
-        !galleryFrameSizes.has(galleryIndex)
-      ) {
-        applyGalleryFrameDimensions(
-          galleryIndex,
-          loader.naturalWidth,
-          loader.naturalHeight
-        );
-      }
-    };
-
-    loader.addEventListener('load', finalize, { once: true });
-    loader.addEventListener(
-      'error',
-      () => {
-        pendingFrameLoads.delete(galleryIndex);
-      },
-      { once: true }
-    );
-
-    loader.src = previewSrc;
-
-    if (loader.complete) {
-      finalize();
-    }
-  };
-
-  const normalizeGalleryIndex = (index, total) => {
-    if (!total) {
-      return 0;
-    }
-    const remainder = index % total;
-    return remainder < 0 ? remainder + total : remainder;
-  };
-
-  const updatePreviewButtons = (gallery, total) => {
-    const disable = total <= 1;
-    const prev = gallery.querySelector('.gallery-btn.prev');
-    const next = gallery.querySelector('.gallery-btn.next');
-
-    if (prev) {
-      prev.disabled = disable;
-    }
-
-    if (next) {
-      next.disabled = disable;
-    }
-  };
-
-  const updateLightboxButtons = (count) => {
-    const disable = count <= 1;
-    if (lightboxPrev) {
-      lightboxPrev.disabled = disable;
-    }
-    if (lightboxNext) {
-      lightboxNext.disabled = disable;
-    }
-  };
-
-  const updateLightboxImage = () => {
-    if (!lightboxImage || activeGalleryIndex === null) {
-      return;
-    }
-
-    const images = projectImageSets[activeGalleryIndex] || [];
-    if (!images.length) {
-      return;
-    }
-
-    activeImageIndex = normalizeGalleryIndex(activeImageIndex, images.length);
-    const currentImage = images[activeImageIndex] || {};
-    const source = currentImage.full || currentImage.preview;
-
-    if (source && lightboxImage.getAttribute('src') !== source) {
-      lightboxImage.setAttribute('src', source);
-    }
-
-    const previewGallery = projectGalleries[activeGalleryIndex];
-    const previewImage = previewGallery
-      ? previewGallery.querySelector('.project-image')
-      : null;
-
-    if (previewImage) {
-      lightboxImage.setAttribute('alt', previewImage.getAttribute('alt') || '');
-    }
-
-    updateLightboxButtons(images.length);
-  };
-
-  const setGalleryImage = (galleryIndex, targetIndex, { syncLightbox = false } = {}) => {
-    const gallery = projectGalleries[galleryIndex];
-    const images = projectImageSets[galleryIndex] || [];
-
-    initGalleryFrame(galleryIndex);
-
-    if (!gallery) {
-      return;
-    }
-
-    if (!images.length) {
-      updatePreviewButtons(gallery, images.length);
-      return;
-    }
-
-    const normalized = normalizeGalleryIndex(targetIndex, images.length);
-    const previewData = images[normalized] || {};
-    const previewButton = gallery.querySelector('.gallery-preview');
-    const previewImage = previewButton
-      ? previewButton.querySelector('.project-image')
-      : gallery.querySelector('.project-image');
-
-    if (previewImage && previewData.preview) {
-      if (previewImage.getAttribute('src') !== previewData.preview) {
-        previewImage.setAttribute('src', previewData.preview);
-      }
-      previewImage.dataset.fullSrc = previewData.full || previewData.preview || '';
-      previewImage.dataset.imageIndex = String(normalized);
-    }
-
-    gallery.dataset.currentIndex = String(normalized);
-    updatePreviewButtons(gallery, images.length);
-
-    if (syncLightbox && activeGalleryIndex === galleryIndex) {
-      activeImageIndex = normalized;
-      updateLightboxImage();
-    }
-  };
-
-  const openLightbox = (galleryIndex, startIndex = 0) => {
-    if (!lightbox) {
-      return;
-    }
-
-    const images = projectImageSets[galleryIndex] || [];
-    if (!images.length) {
-      return;
-    }
-
-    activeGalleryIndex = galleryIndex;
-    activeImageIndex = normalizeGalleryIndex(startIndex, images.length);
-    lastFocusedElement = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-
-    const frame = galleryFrameSizes.get(galleryIndex);
-    if (frame) {
-      applyLightboxFrame(frame.width, frame.height);
-    } else {
-      initGalleryFrame(galleryIndex);
-    }
-
-    lightbox.classList.add('open');
+  function openLightbox(projectIndex, trigger) {
+    const lightbox = document.getElementById('project-lightbox');
+    const gallery = galleryFor(projectIndex);
+    if (!lightbox || !gallery.length) return;
+    currentProject = projectIndex;
+    currentSlide = 0;
+    lastFocusedShot = trigger || null;
+    updateLightbox();
+    updateLightboxLabels();
+    const single = gallery.length < 2;
+    lightbox.querySelectorAll('.lightbox-arrow').forEach((arrow) => {
+      arrow.hidden = single;
+    });
+    lightbox.classList.add('open', 'is-open');
     lightbox.setAttribute('aria-hidden', 'false');
     document.body.classList.add('lightbox-open');
+    const close = lightbox.querySelector('.lightbox-close');
+    const firstFocus = close || lightbox.querySelector(focusableSelector);
+    if (firstFocus) firstFocus.focus();
+  }
 
-    updateLightboxImage();
-    document.addEventListener('keydown', handleLightboxKeydown);
-
-    if (lightboxClose) {
-      requestAnimationFrame(() => {
-        lightboxClose.focus();
-      });
-    }
-  };
-
-  const closeLightbox = () => {
-    if (!lightbox || !lightbox.classList.contains('open')) {
-      return;
-    }
-
-    lightbox.classList.remove('open');
+  function closeLightbox() {
+    const lightbox = document.getElementById('project-lightbox');
+    if (!lightbox || lightbox.getAttribute('aria-hidden') === 'true') return;
+    lightbox.classList.remove('open', 'is-open');
     lightbox.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('lightbox-open');
-    document.removeEventListener('keydown', handleLightboxKeydown);
+    if (lastFocusedShot) lastFocusedShot.focus();
+    lastFocusedShot = null;
+  }
 
-    const focusTarget = lastFocusedElement;
-    activeGalleryIndex = null;
-    lastFocusedElement = null;
+  function moveLightbox(delta) {
+    const gallery = galleryFor(currentProject);
+    if (!gallery.length) return;
+    currentSlide = (currentSlide + delta + gallery.length) % gallery.length;
+    updateLightbox();
+  }
 
-    if (focusTarget && typeof focusTarget.focus === 'function') {
-      focusTarget.focus();
-    }
-  };
-
-  const stepLightbox = (delta) => {
-    if (activeGalleryIndex === null) {
-      return;
-    }
-
-    const gallery = projectGalleries[activeGalleryIndex];
-    const images = projectImageSets[activeGalleryIndex] || [];
-
-    if (!gallery || !images.length) {
-      return;
-    }
-
-    const current = Number(gallery.dataset.currentIndex) || 0;
-    setGalleryImage(activeGalleryIndex, current + delta, { syncLightbox: true });
-  };
-
-  function handleLightboxKeydown(event) {
-    if (!lightbox || !lightbox.classList.contains('open')) {
-      return;
-    }
-
-    if (event.key === 'Escape') {
+  function trapLightboxFocus(event) {
+    if (event.key !== 'Tab') return;
+    const lightbox = document.getElementById('project-lightbox');
+    if (!lightbox || lightbox.getAttribute('aria-hidden') === 'true') return;
+    const focusable = Array.from(lightbox.querySelectorAll(focusableSelector)).filter((node) => node.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
-      closeLightbox();
-    } else if (event.key === 'ArrowLeft') {
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
       event.preventDefault();
-      stepLightbox(-1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      stepLightbox(1);
+      first.focus();
     }
   }
 
-  projectGalleries.forEach((gallery, galleryIndex) => {
-    const prevBtn = gallery.querySelector('.gallery-btn.prev');
-    const nextBtn = gallery.querySelector('.gallery-btn.next');
-    const previewButton = gallery.querySelector('.gallery-preview');
+  function initLightbox() {
+    updateShotCounts();
+    updateLightboxLabels();
 
-    setGalleryImage(galleryIndex, Number(gallery.dataset.currentIndex) || 0);
+    document.querySelectorAll('.work-row[data-project-index]').forEach((row) => {
+      const button = row.querySelector('.work-shot');
+      const projectIndex = Number(row.dataset.projectIndex);
+      if (!button || !galleryFor(projectIndex).length) return;
+      button.addEventListener('click', () => openLightbox(projectIndex, button));
+    });
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const current = Number(gallery.dataset.currentIndex) || 0;
-        setGalleryImage(galleryIndex, current - 1);
-      });
-    }
+    const lightbox = document.getElementById('project-lightbox');
+    if (!lightbox) return;
+    const close = lightbox.querySelector('.lightbox-close');
+    const previous = lightbox.querySelector('.lightbox-arrow.left');
+    const next = lightbox.querySelector('.lightbox-arrow.right');
+    const backdrop = lightbox.querySelector('.lightbox-backdrop');
 
-    if (nextBtn) {
-      nextBtn.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const current = Number(gallery.dataset.currentIndex) || 0;
-        setGalleryImage(galleryIndex, current + 1);
-      });
-    }
+    if (close) close.addEventListener('click', closeLightbox);
+    if (previous) previous.addEventListener('click', () => moveLightbox(-1));
+    if (next) next.addEventListener('click', () => moveLightbox(1));
+    if (backdrop) backdrop.addEventListener('click', closeLightbox);
 
-    if (previewButton) {
-      previewButton.addEventListener('click', () => {
-        const current = Number(gallery.dataset.currentIndex) || 0;
-        openLightbox(galleryIndex, current);
-      });
-    }
-  });
-
-  if (lightboxClose) {
-    lightboxClose.addEventListener('click', () => {
-      closeLightbox();
+    document.addEventListener('keydown', (event) => {
+      if (lightbox.getAttribute('aria-hidden') === 'true') return;
+      if (event.key === 'Escape') closeLightbox();
+      else if (event.key === 'ArrowLeft') moveLightbox(-1);
+      else if (event.key === 'ArrowRight') moveLightbox(1);
+      else trapLightboxFocus(event);
     });
   }
 
-  if (lightboxPrev) {
-    lightboxPrev.addEventListener('click', (event) => {
-      event.preventDefault();
-      stepLightbox(-1);
-    });
-  }
 
-  if (lightboxNext) {
-    lightboxNext.addEventListener('click', (event) => {
-      event.preventDefault();
-      stepLightbox(1);
-    });
-  }
+  function initPointerMotion() {
+    if (!window.matchMedia || !window.PointerEvent) return;
 
-  if (lightboxBackdrop) {
-    lightboxBackdrop.addEventListener('click', () => {
-      closeLightbox();
-    });
-  }
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const coarseQuery = window.matchMedia('(pointer: coarse)');
+    const root = document.documentElement;
+    const pressSelector = '.btn-primary, .btn-ghost, .work-link, .pill, .contact-links a';
+    let controller = null;
+    let frame = 0;
+    let lastX = window.innerWidth / 2;
+    let lastY = window.innerHeight / 2;
 
-  const viewProjectsBtn = document.getElementById('view-projects');
-  if (viewProjectsBtn) {
-    viewProjectsBtn.addEventListener('click', () => {
-      const projectsSection = document.getElementById('projects');
-      if (projectsSection) {
-        projectsSection.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  }
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
-  const themeToggle = document.getElementById('theme-toggle');
-  const avatarImage = document.querySelector('.avatar');
-  const updateThemeUI = () => {
-    const isDark = document.body.classList.contains('dark');
-
-    if (themeToggle) {
-      themeToggle.textContent = isDark ? '☾' : '☀';
-      themeToggle.setAttribute(
-        'aria-label',
-        isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'
-      );
-    }
-
-    if (avatarImage) {
-      const lightSrc = avatarImage.dataset.lightSrc || avatarImage.getAttribute('src');
-      const darkSrc = avatarImage.dataset.darkSrc || lightSrc;
-      const targetSrc = isDark ? darkSrc : lightSrc;
-
-      if (targetSrc && avatarImage.getAttribute('src') !== targetSrc) {
-        avatarImage.setAttribute('src', targetSrc);
-      }
-    }
-  };
-
-  const sectionColors = {
-    home: ['#ffff00', '#ff4500'],
-    projects: ['#ffee58', '#ffc107'],
-    skills: ['#ff5252', '#c62828'],
-    hobbies: ['#42a5f5', '#1565c0'],
-    contact: ['#66bb6a', '#2e7d32']
-  };
-
-  const monochromeColors = ['#ffffff', '#000000'];
-  let currentColors = sectionColors.home;
-
-  const applyLavaColors = () => {
-    const palette = document.body.classList.contains('dark')
-      ? monochromeColors
-      : currentColors;
-
-    if (!Array.isArray(palette) || palette.length < 2) {
-      return;
-    }
-
-    document.documentElement.style.setProperty('--lava-light', palette[0]);
-    document.documentElement.style.setProperty('--lava-dark', palette[1]);
-  };
-
-  const setColors = (colors) => {
-    if (!Array.isArray(colors) || colors.length < 2) {
-      return;
-    }
-    currentColors = colors;
-    applyLavaColors();
-  };
-
-  applyLavaColors();
-  updateThemeUI();
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      document.body.classList.toggle('dark');
-      updateThemeUI();
-      applyLavaColors();
-      refreshLavaConfig();
-    });
-  }
-
-  const colorObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const colors = sectionColors[entry.target.id];
-        if (colors) {
-          setColors(colors);
-        }
-      }
-    });
-  }, { threshold: 0.6 });
-
-  panels.forEach((panel) => colorObserver.observe(panel));
-
-  if (linkMap.size) {
-    const activeSectionObserver = new IntersectionObserver((entries) => {
-      let mostVisible = null;
-
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          if (!mostVisible || entry.intersectionRatio > mostVisible.intersectionRatio) {
-            mostVisible = entry;
-          }
-        }
-      });
-
-      if (mostVisible) {
-        linkMap.forEach((navLink) => navLink.classList.remove('active'));
-        const currentLink = linkMap.get(mostVisible.target.id);
-        if (currentLink) {
-          currentLink.classList.add('active');
-        }
-      }
-    }, { threshold: [0.3, 0.6, 0.9] });
-
-    linkMap.forEach((_, id) => {
-      const section = document.getElementById(id);
-      if (section) {
-        activeSectionObserver.observe(section);
-      }
-    });
-  }
-
-  const applyTranslations = (lang) => {
-    const dictionary = translations[lang];
-    if (!dictionary) {
-      return;
-    }
-
-    currentLanguage = lang;
-
-    document.documentElement.lang = dictionary.htmlLang || lang;
-    if (typeof dictionary.documentTitle === 'string') {
-      document.title = dictionary.documentTitle;
-    }
-
-    textNodes.forEach(({ element, key }) => {
-      const value = getNestedValue(dictionary, key);
-      if (typeof value === 'string' && element.textContent !== value) {
-        element.textContent = value;
-      }
-    });
-
-    altNodes.forEach(({ element, key }) => {
-      const value = getNestedValue(dictionary, key);
-      if (typeof value === 'string' && element.getAttribute('alt') !== value) {
-        element.setAttribute('alt', value);
-      }
-    });
-
-    ariaLabelNodes.forEach(({ element, key }) => {
-      const value = getNestedValue(dictionary, key);
-      if (typeof value === 'string' && element.getAttribute('aria-label') !== value) {
-        element.setAttribute('aria-label', value);
-      }
-    });
-
-    if (languageToggle) {
-      const { text, label, tooltip } = dictionary.languageToggle || {};
-      const buttonText =
-        typeof text === 'string' && text.trim().length ? text.trim() : lang.toUpperCase();
-      if (languageToggle.textContent !== buttonText) {
-        languageToggle.textContent = buttonText;
-      }
-      if (typeof label === 'string' && languageToggle.getAttribute('aria-label') !== label) {
-        languageToggle.setAttribute('aria-label', label);
-      }
-      if (typeof tooltip === 'string' && tooltip.length) {
-        if (languageToggle.getAttribute('title') !== tooltip) {
-          languageToggle.setAttribute('title', tooltip);
-        }
-      } else {
-        languageToggle.removeAttribute('title');
-      }
-      languageToggle.setAttribute('aria-pressed', lang === 'es' ? 'true' : 'false');
-      languageToggle.dataset.language = lang;
-    }
-
-    updateMenuButtonLabel(nav?.classList.contains('open'));
-
-    updateLightboxImage();
-
-    resetTyping(lang);
-  };
-
-  if (languageToggle) {
-    languageToggle.addEventListener('click', () => {
-      const nextLanguage = currentLanguage === 'en' ? 'es' : 'en';
-      applyTranslations(nextLanguage);
-    });
-  }
-
-  applyTranslations(currentLanguage);
-
-  const ball = document.getElementById('cursor-ball');
-  const trail = document.getElementById('lava-trail');
-
-  if (ball && trail) {
-    const motionReduced = prefersReducedMotion;
-    let pointerX = window.innerWidth / 2;
-    let pointerY = window.innerHeight / 2;
-    let ballX = pointerX;
-    let ballY = pointerY;
-    let lastPointerMove = 0;
-    let pointerActive = false;
-    let lastPointerX = pointerX;
-    let lastPointerY = pointerY;
-    let movementAccumulator = 0;
-
-    ball.style.setProperty('--ball-x', `${ballX}px`);
-    ball.style.setProperty('--ball-y', `${ballY}px`);
-
-    const pointerEventName = window.PointerEvent ? 'pointermove' : 'mousemove';
-
-    const getTimestamp = () => (
-      typeof performance !== 'undefined' && typeof performance.now === 'function'
-        ? performance.now()
-        : Date.now()
-    );
-
-    const updatePointer = (event) => {
-      const { clientX, clientY } = event;
-      if (typeof clientX === 'number' && typeof clientY === 'number') {
-        const dx = clientX - lastPointerX;
-        const dy = clientY - lastPointerY;
-        const distance = Math.hypot(dx, dy);
-        if (Number.isFinite(distance)) {
-          movementAccumulator = Math.min(movementAccumulator + distance, 800);
-        }
-        pointerX = clientX;
-        pointerY = clientY;
-        lastPointerX = clientX;
-        lastPointerY = clientY;
-      }
-      pointerActive = true;
-      lastPointerMove = getTimestamp();
+    const resetRootMotion = () => {
+      root.style.setProperty('--pointer-x', '50vw');
+      root.style.setProperty('--pointer-y', '50vh');
+      root.style.setProperty('--hero-shift-x', '0px');
+      root.style.setProperty('--hero-shift-y', '0px');
     };
 
-    window.addEventListener(pointerEventName, updatePointer, { passive: true });
+    const resetShot = (shot) => {
+      shot.style.setProperty('--tilt-x', '0deg');
+      shot.style.setProperty('--tilt-y', '0deg');
+      shot.style.setProperty('--shine-x', '50%');
+      shot.style.setProperty('--shine-y', '50%');
+      shot.style.setProperty('--shot-scale', '1');
+      shot.classList.remove('is-tilting', 'is-pressing');
+    };
 
-    const particles = [];
-    const maxParticles = motionReduced ? 35 : 140;
+    const press = (element) => {
+      if (!element) return;
+      element.classList.add('is-pressing');
+      window.setTimeout(() => element.classList.remove('is-pressing'), 160);
+    };
 
-    const registerParticle = (element) => {
-      if (!element) {
+    const applyPointer = () => {
+      frame = 0;
+      const vw = Math.max(window.innerWidth, 1);
+      const vh = Math.max(window.innerHeight, 1);
+      const offsetX = clamp(((lastX / vw) - 0.5) * 20, -10, 10);
+      const offsetY = clamp(((lastY / vh) - 0.5) * 20, -10, 10);
+      root.style.setProperty('--pointer-x', `${lastX}px`);
+      root.style.setProperty('--pointer-y', `${lastY}px`);
+      root.style.setProperty('--hero-shift-x', `${offsetX.toFixed(2)}px`);
+      root.style.setProperty('--hero-shift-y', `${offsetY.toFixed(2)}px`);
+    };
+
+    const schedulePointer = (event) => {
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (!frame) frame = window.requestAnimationFrame(applyPointer);
+    };
+
+    const setupShotTilt = (shot, signal) => {
+      let rect = null;
+      let localFrame = 0;
+      let localX = 0.5;
+      let localY = 0.5;
+
+      const measure = () => {
+        rect = shot.getBoundingClientRect();
+      };
+
+      const applyTilt = () => {
+        localFrame = 0;
+        if (!rect || !rect.width || !rect.height) return;
+        const tiltY = ((localX - 0.5) * 14).toFixed(2);
+        const tiltX = ((0.5 - localY) * 10).toFixed(2);
+        shot.style.setProperty('--tilt-x', `${tiltX}deg`);
+        shot.style.setProperty('--tilt-y', `${tiltY}deg`);
+        shot.style.setProperty('--shine-x', `${(localX * 100).toFixed(1)}%`);
+        shot.style.setProperty('--shine-y', `${(localY * 100).toFixed(1)}%`);
+        shot.classList.add('is-tilting');
+      };
+
+      const scheduleTilt = (event) => {
+        if (!rect) measure();
+        if (!rect || !rect.width || !rect.height) return;
+        localX = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+        localY = clamp((event.clientY - rect.top) / rect.height, 0, 1);
+        if (!localFrame) localFrame = window.requestAnimationFrame(applyTilt);
+      };
+
+      shot.addEventListener('pointerenter', measure, { passive: true, signal });
+      shot.addEventListener('pointermove', scheduleTilt, { passive: true, signal });
+      shot.addEventListener('pointerleave', () => {
+        if (localFrame) window.cancelAnimationFrame(localFrame);
+        localFrame = 0;
+        rect = null;
+        resetShot(shot);
+      }, { passive: true, signal });
+      shot.addEventListener('pointerdown', () => press(shot), { passive: true, signal });
+      window.addEventListener('resize', () => {
+        rect = null;
+      }, { passive: true, signal });
+      signal.addEventListener('abort', () => {
+        if (localFrame) window.cancelAnimationFrame(localFrame);
+        localFrame = 0;
+        resetShot(shot);
+      }, { once: true });
+    };
+
+    const setup = () => {
+      if (controller) controller.abort();
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      controller = null;
+      resetRootMotion();
+      document.querySelectorAll('.work-shot').forEach(resetShot);
+
+      if (reducedQuery.matches || coarseQuery.matches) return;
+
+      controller = new AbortController();
+      const { signal } = controller;
+
+      window.addEventListener('pointermove', schedulePointer, { passive: true, signal });
+      window.addEventListener('pointerleave', resetRootMotion, { passive: true, signal });
+      window.addEventListener('blur', resetRootMotion, { signal });
+
+      document.addEventListener('pointerdown', (event) => {
+        const target = event.target.closest(pressSelector);
+        if (target) press(target);
+      }, { passive: true, signal });
+
+      document.querySelectorAll('.work-shot').forEach((shot) => setupShotTilt(shot, signal));
+    };
+
+    const onPreferenceChange = () => setup();
+    reducedQuery.addEventListener('change', onPreferenceChange);
+    coarseQuery.addEventListener('change', onPreferenceChange);
+    setup();
+  }
+
+  function initParticleField() {
+    if (!window.matchMedia || !window.PointerEvent) return;
+
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const coarseQuery = window.matchMedia('(pointer: coarse)');
+    let canvas = null;
+    let context = null;
+    let controller = null;
+    let animationFrame = 0;
+    let lastTime = 0;
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
+
+    const settings = {
+      count: 54,
+      maxSpeed: 2.6,
+      wander: 0.14,
+      connectDistance: 170,
+      attractRadius: 520,
+      attractStrength: 4.2
+    };
+
+    const random = (() => {
+      let seed = 0x2f6e2b1;
+      return () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    })();
+
+    const clampVelocity = (particle) => {
+      const speed = Math.hypot(particle.vx, particle.vy);
+      if (!speed || speed <= settings.maxSpeed) return;
+      const scale = settings.maxSpeed / speed;
+      particle.vx *= scale;
+      particle.vy *= scale;
+    };
+
+    const wrap = (value, limit) => {
+      if (limit <= 0) return 0;
+      value %= limit;
+      return value < 0 ? value + limit : value;
+    };
+
+    const makeParticles = () => {
+      const area = Math.max(width * height, 1);
+      const count = Math.max(28, Math.min(settings.count, Math.round(area / 26000)));
+      particles = Array.from({ length: count }, (_, index) => ({
+        x: random() * width,
+        y: random() * height,
+        vx: (random() * 2 - 1) * settings.maxSpeed,
+        vy: (random() * 2 - 1) * settings.maxSpeed,
+        phase: index * 19
+      }));
+    };
+
+    const resize = () => {
+      if (!canvas || !context) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      makeParticles();
+    };
+
+    const step = (dt) => {
+      particles.forEach((particle, index) => {
+        particle.vx += Math.sin((particle.y + particle.phase) * 0.01) * settings.wander * dt;
+        particle.vy += Math.cos((particle.x + index * 23) * 0.01) * settings.wander * dt;
+
+        if (pointer.active) {
+          const dx = pointer.x - particle.x;
+          const dy = pointer.y - particle.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance > 1 && distance < settings.attractRadius) {
+            const pull = (1 - distance / settings.attractRadius);
+            const force = settings.attractStrength * pull * pull * settings.maxSpeed * dt;
+            particle.vx += (dx / distance) * force;
+            particle.vy += (dy / distance) * force;
+          }
+        }
+
+        clampVelocity(particle);
+        particle.x = wrap(particle.x + particle.vx * 60 * dt, width);
+        particle.y = wrap(particle.y + particle.vy * 60 * dt, height);
+      });
+    };
+
+    const connectionAlpha = (distance) => {
+      if (distance >= settings.connectDistance) return 0;
+      return 1 - distance / settings.connectDistance;
+    };
+
+    const draw = () => {
+      const dark = document.body.classList.contains('dark');
+      const line = dark ? '255,255,255' : '0,0,0';
+      const dot = line;
+      context.clearRect(0, 0, width, height);
+      context.lineWidth = 0.72;
+
+      for (let i = 0; i < particles.length; i += 1) {
+        for (let j = i + 1; j < particles.length; j += 1) {
+          const a = particles[i];
+          const b = particles[j];
+          const distance = Math.hypot(b.x - a.x, b.y - a.y);
+          const alpha = connectionAlpha(distance);
+          if (alpha <= 0) continue;
+          context.strokeStyle = `rgba(${line},${alpha * (dark ? 0.34 : 0.20)})`;
+          context.beginPath();
+          context.moveTo(a.x, a.y);
+          context.lineTo(b.x, b.y);
+          context.stroke();
+        }
+      }
+
+      particles.forEach((particle) => {
+        context.fillStyle = `rgba(${dot},${dark ? 0.70 : 0.32})`;
+        context.beginPath();
+        context.arc(particle.x, particle.y, 0.75, 0, Math.PI * 2);
+        context.fill();
+      });
+    };
+
+    const tick = (time) => {
+      if (!canvas || !context) return;
+      const dt = Math.min(Math.max((time - lastTime) / 1000 || 0.016, 0.001), 0.05);
+      lastTime = time;
+      step(dt);
+      draw();
+      animationFrame = window.requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+      if (controller) controller.abort();
+      controller = null;
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      lastTime = 0;
+      document.querySelectorAll('.particle-field').forEach((field) => field.remove());
+      canvas = null;
+      context = null;
+      particles = [];
+    };
+
+    const start = () => {
+      if (canvas || reducedQuery.matches || coarseQuery.matches || document.hidden) return;
+      canvas = document.createElement('canvas');
+      canvas.className = 'particle-field';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.prepend(canvas);
+      context = canvas.getContext('2d', { alpha: true });
+      if (!context) {
+        stop();
         return;
       }
 
-      const entry = { element, cleanup: null };
-
-      const cleanup = () => {
-        element.removeEventListener('animationend', cleanup);
-        const index = particles.indexOf(entry);
-        if (index !== -1) {
-          particles.splice(index, 1);
-        }
-        element.remove();
-      };
-
-      entry.cleanup = cleanup;
-      particles.push(entry);
-      trail.appendChild(element);
-      element.addEventListener('animationend', cleanup);
-
-      while (particles.length > maxParticles) {
-        const oldest = particles.shift();
-        if (oldest) {
-          oldest.element.removeEventListener('animationend', oldest.cleanup);
-          oldest.element.remove();
-        }
-      }
+      controller = new AbortController();
+      const { signal } = controller;
+      resize();
+      window.addEventListener('resize', resize, { passive: true, signal });
+      window.addEventListener('pointermove', (event) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.active = true;
+      }, { passive: true, signal });
+      window.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      }, { passive: true, signal });
+      animationFrame = window.requestAnimationFrame((time) => {
+        lastTime = time;
+        tick(time);
+      });
     };
 
-    const createBlob = (x, y) => {
-      const blob = document.createElement('span');
-      blob.className = 'blob';
-      const size = 20 + Math.random() * 30;
-      blob.style.width = `${size}px`;
-      blob.style.height = `${size}px`;
-      const offsetX = (Math.random() - 0.5) * 50;
-      const offsetY = (Math.random() - 0.5) * 50;
-      const driftX = (Math.random() - 0.5) * 150;
-      const driftY = -60 - Math.random() * 100;
-      blob.style.left = `${x + offsetX}px`;
-      blob.style.top = `${y + offsetY}px`;
-      blob.style.setProperty('--dx', driftX.toFixed(1));
-      blob.style.setProperty('--dy', driftY.toFixed(1));
-      return blob;
+    const sync = () => {
+      if (document.hidden || document.visibilityState === 'hidden' || reducedQuery.matches || coarseQuery.matches) stop();
+      else start();
     };
 
-    const createNumber = (x, y) => {
-      const num = document.createElement('span');
-      num.className = 'digit';
-      num.textContent = Math.floor(Math.random() * 10).toString();
-      const size = 12 + Math.random() * 8;
-      num.style.fontSize = `${size}px`;
-      const offsetX = (Math.random() - 0.5) * 50;
-      const offsetY = (Math.random() - 0.5) * 50;
-      const driftX = (Math.random() - 0.5) * 30;
-      const driftY = 60 + Math.random() * 100;
-      num.style.left = `${x + offsetX}px`;
-      num.style.top = `${y + offsetY}px`;
-      num.style.setProperty('--dx', driftX.toFixed(1));
-      num.style.setProperty('--dy', driftY.toFixed(1));
-      return num;
-    };
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', stop);
+    window.addEventListener('pageshow', sync);
 
-    const computeSpawnDelay = () => {
-      if (motionReduced) {
-        return 220 + Math.random() * 160;
-      }
-      const isDark = document.body.classList.contains('dark');
-      const base = isDark ? 55 : 38;
-      const variance = isDark ? 65 : 42;
-      return base + Math.random() * variance;
-    };
-
-    const computeSpawnCount = () => {
-      if (motionReduced) {
-        return 1;
-      }
-      const isDark = document.body.classList.contains('dark');
-      const base = isDark ? 3 : 4;
-      const bonus = Math.min(5, Math.floor(movementAccumulator / 18));
-      return base + bonus;
-    };
-
-    const spawnParticles = (count) => {
-      const factory = document.body.classList.contains('dark') ? createNumber : createBlob;
-      for (let i = 0; i < count; i += 1) {
-        registerParticle(factory(ballX, ballY));
-      }
-    };
-
-    let nextSpawnTime = 0;
-    let spawnDelay = computeSpawnDelay();
-
-    const spawnLoop = (timestamp) => {
-      const pointerRecentlyMoved = pointerActive && (timestamp - lastPointerMove) < 450;
-      if (pointerActive && !pointerRecentlyMoved) {
-        pointerActive = false;
-      }
-
-      if (!document.hidden && pointerRecentlyMoved && timestamp >= nextSpawnTime) {
-        const spawnCount = computeSpawnCount();
-        spawnParticles(spawnCount);
-        movementAccumulator = Math.max(0, movementAccumulator - (spawnCount * 12));
-        spawnDelay = computeSpawnDelay();
-        nextSpawnTime = timestamp + spawnDelay;
-      } else if (!pointerRecentlyMoved) {
-        movementAccumulator = 0;
-      }
-
-      requestAnimationFrame(spawnLoop);
-    };
-
-    requestAnimationFrame((time) => {
-      nextSpawnTime = time + spawnDelay;
-      spawnLoop(time);
-    });
-
-    const animateBall = () => {
-      ballX += (pointerX - ballX) * 0.12;
-      ballY += (pointerY - ballY) * 0.12;
-      ball.style.setProperty('--ball-x', `${ballX}px`);
-      ball.style.setProperty('--ball-y', `${ballY}px`);
-      requestAnimationFrame(animateBall);
-    };
-
-    animateBall();
-
-    refreshLavaConfig = () => {
-      spawnDelay = computeSpawnDelay();
-      const now = getTimestamp();
-      nextSpawnTime = now + spawnDelay;
-      movementAccumulator = 0;
-    };
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        pointerActive = false;
-        movementAccumulator = 0;
-      } else {
-        refreshLavaConfig();
-      }
-    });
+    reducedQuery.addEventListener('change', sync);
+    coarseQuery.addEventListener('change', sync);
+    start();
   }
-});
+  function initFooterYear() {
+    const year = document.getElementById('footer-year');
+    if (year) year.textContent = String(new Date().getFullYear());
+  }
+
+  function initReveal() {
+    const targets = document.querySelectorAll('.hero, .section, .work-row, .toolkit-group, .beyond-list li, .contact-links li');
+    if (!targets.length) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !('IntersectionObserver' in window)) {
+      targets.forEach((target) => target.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target;
+        const rowIndex = target.classList.contains('work-row')
+          ? Array.from(document.querySelectorAll('.work-row')).indexOf(target)
+          : -1;
+        if (rowIndex >= 0) target.style.transitionDelay = `${Math.min(rowIndex, 4) * 70}ms`;
+        target.classList.add('is-visible');
+        observer.unobserve(target);
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+
+    targets.forEach((target) => observer.observe(target));
+  }
+
+  function init() {
+    document.body.classList.add('js');
+    checkTranslationKeys();
+    initTheme();
+    applyTranslations();
+    initLanguageToggle();
+    initMenu();
+    initActiveNav();
+    initLightbox();
+    initFooterYear();
+    initPointerMotion();
+    initParticleField();
+    initReveal();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
