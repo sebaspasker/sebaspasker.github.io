@@ -3,7 +3,7 @@
 /* Pulso, Automate and the road that joins the projects. */
 (() => {
   const PX = window.PX;
-  const { R, plane, text, textWidth, hash, disc, line, sky, box, flow, glow, sign, kana, plating, skyline, traffic, poses, INK, LED, BONE } = PX;
+  const { R, plane, text, textWidth, hash, disc, line, sky, box, flow, glow, sign, still, kana, plating, skyline, traffic, poses, INK, LED, BONE } = PX;
   const { lamp, halo, setup, weatherIcon } = PX.parts;
   const TAU = Math.PI * 2;
 
@@ -79,13 +79,15 @@
       flow(c, [[118, 114], [172, 114], [172, 98]], t, [BONE, '#8fb4ff', BONE, '#ff3b3b'], on(1) ? 40 : 13, 13, 3);
 
       /* radar with every connection */
-      R(c, RX - 4, 98, 8, 27, INK);
-      R(c, RX - 2, 98, 4, 27, '#2a3850');
-      box(c, RX - 14, 121, 28, 4, '#2a3850', '#4a5f86');
-      disc(c, RX, RY, 46, INK);
-      disc(c, RX, RY, 44, '#33507e');
-      disc(c, RX, RY, 42, '#0b1420');
-      for (const r of [14, 28]) for (let a = 0; a < 64; a += 1) R(c, RX + Math.cos((a / 64) * TAU) * r, RY + Math.sin((a / 64) * TAU) * r, 1, 1, '#1f3a5c');
+      still(c, s, 'radar', [158, 7, 95, 120], (b) => {
+        R(b, RX - 4, 98, 8, 27, INK);
+        R(b, RX - 2, 98, 4, 27, '#2a3850');
+        box(b, RX - 14, 121, 28, 4, '#2a3850', '#4a5f86');
+        disc(b, RX, RY, 46, INK);
+        disc(b, RX, RY, 44, '#33507e');
+        disc(b, RX, RY, 42, '#0b1420');
+        for (const r of [14, 28]) for (let a = 0; a < 64; a += 1) R(b, RX + Math.cos((a / 64) * TAU) * r, RY + Math.sin((a / 64) * TAU) * r, 1, 1, '#1f3a5c');
+      });
       const sweep = t * (on(2) ? 1.8 : 0.6);
       for (let n = 0; n < 9; n += 1) line(c, RX, RY, RX + Math.cos(sweep - n * 0.05) * 41, RY + Math.sin(sweep - n * 0.05) * 41, ['#6fa0e8', '#3f6aa8', '#2c4d7c', '#213c62', '#1b3150', '#172a45', '#13233a', '#101d30', '#0d1826'][n]);
       PEERS.forEach(([angle, far, listed], i) => {

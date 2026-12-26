@@ -574,22 +574,26 @@
         const h = height(x);
         const deep = h - (142 - y);
         if (deep < 0) return null;
+        if (Math.max(0, deep - 14) / 60 > PX.bayer(ix, iy)) return haze;
         const face = (height(x - 2) - height(x + 2)) * steep;
         const spur = loop(x + deep * 0.7, deep, 64, 0.05) - loop(x + deep * 0.7 + 3, deep, 64, 0.05);
         const lit = 0.3 + face + spur * 2.1 + (loop(x, deep, 256, 0.35) - 0.5) * 0.24 + (deep < 1.2 ? 0.25 : 0);
-        if (Math.max(0, deep - 14) / 60 > PX.bayer(ix, iy)) return haze;
         return dither(tones, lit, ix, iy);
       });
     };
     const farTones = ramp(['#24192f', '#38243c', '#5a3246', '#8f4a4b', '#d97f58'], 2);
     const midTones = ramp(['#14131b', '#1e1c26', '#2e2a34', '#4a3d42', '#7a5650'], 2);
     const grass = ramp(['#10140d', '#1b2115', '#2c3520', '#48522d', '#7a7440'], 2);
+    const path = ramp(['#2f2219', '#4d3a2b', '#6d543f', '#8f7055'], 2);
+    const meadow = measured(near);
+    const brink = measured((x) => 117.5 + (loop(x, 7, 90, 1) - 0.5) * 1.6);
+    const verge = measured((x) => 123.5 + (loop(x, 8, 70, 1) - 0.5) * 2);
     s.ranges = [
       [0.12, strip(s, 142, range(far, farTones, '#5a2c40', 0.09))],
       [0.35, strip(s, 142, range((x) => mid(x) + wood(x), midTones, '#241d2a', 0.05))],
       [0.7, strip(s, 142, (c) => {
         plane(c, 0, 0, SPAN, 142, (x, y, ix, iy) => {
-          const deep = near(x) - (142 - y) + grain(ix, 3) * 1.4;
+          const deep = meadow(x) - (142 - y) + grain(ix, 3) * 1.4;
           if (deep < 0) return null;
           return dither(grass, 0.44 + (loop(x, deep, 128, 0.4) - 0.5) * 0.7 + (grain(ix, iy >> 1) - 0.5) * 0.3 + (deep < 1 ? 0.3 : 0) - deep * 0.02, ix, iy);
         });
@@ -597,15 +601,15 @@
       })],
       [1, strip(s, 142, (c) => {
         plane(c, 0, 112, SPAN, 30, (x, y, ix, iy) => {
-          const edge = 117.5 + (loop(x, 7, 90, 1) - 0.5) * 1.6;
-          const end = 123.5 + (loop(x, 8, 70, 1) - 0.5) * 2;
+          const edge = brink(x);
+          const end = verge(x);
           if (y < edge) return grain(ix, 11) > 0.72 && edge - y < 1 + grain(ix, 12) * 4 ? (grain(ix, 13) > 0.6 ? '#7a7440' : '#38412a') : null;
           if (y > end) {
             const deep = (y - end) / 11 + (grain(ix, 21) - 0.5) * 0.35;
             return deep > PX.bayer(ix, iy) ? '#12160f' : dither(grass, 0.36 + (loop(x, y, 128, 0.5) - 0.5) * 0.6, ix, iy);
           }
           if (grain(ix >> 2, iy >> 1) > 0.94) return '#9a7f68';
-          return dither(ramp(['#2f2219', '#4d3a2b', '#6d543f', '#8f7055'], 2), 0.55 - (y - edge) * 0.05 + (loop(x, y, 200, 0.8) - 0.5) * 0.7, ix, iy);
+          return dither(path, 0.55 - (y - edge) * 0.05 + (loop(x, y, 200, 0.8) - 0.5) * 0.7, ix, iy);
         });
       })],
       [1.35, strip(s, 142, (c) => {

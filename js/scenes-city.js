@@ -218,18 +218,27 @@
         const side = (b - 6) / 6;
         const high = 5 + hash(i * 13 + b) * 6;
         const color = b % 3 ? (b % 2 ? p.scrubLit : p.scrub) : blendHex(p.scrubLit, p.rim, 0.4);
-        for (let n = 0; n < high; n += 0.5) {
+        /* each blade in as few upright strokes as its bend allows */
+        let foot = 0;
+        let at = null;
+        let n = 0;
+        for (; n < high; n += 0.5) {
           const k = n / high;
-          R(c, x + side * 1.6 + (side * 3.4 + lean) * k * k, y - n, 0.5, 0.5, color);
+          const bend = PX.snap(x + side * 1.6 + (side * 3.4 + lean) * k * k);
+          if (bend === at) continue;
+          if (at !== null) R(c, at, y - n + 0.5, 0.5, n - foot, color);
+          [at, foot] = [bend, n];
         }
+        R(c, at, y - n + 0.5, 0.5, n - foot, color);
         if (b % 5 === 1) R(c, x + side * 5 + lean, y - high - 0.5, 1, 1, p.rim);
       }
     }
   }
 
-  function backdrop(c, s, base, floor) {
-    const p = (s.p = PX.cove(base));
+  /* Where things stand and in which colours. Actors need it before anything is painted. */
+  function survey(s, base) {
     const night = base === NIGHT;
+    s.p = PX.cove(base);
     s.led = Object.fromEntries(Object.entries(LED).map(([key, value]) => [key, PX.tone(value)]));
     if (PX.lightTheme) [s.led.face, s.led.top, s.led.side, s.led.shade] = PX.led;
     s.ground = s.vh - GROUND;
@@ -240,10 +249,14 @@
       peak: Math.min(70, s.horizon * (wide ? 0.4 : 0.34)),
       light: Math.round(s.vw * (wide ? 0.9 : 0.8))
     };
+    s.sun = night ? s.vw * 0.16 : s.vw * (PX.lightTheme ? 0.7 : wide ? 0.6 : 0.4);
+  }
+
+  function backdrop(c, s, night, floor) {
+    const p = s.p;
     const H = s.horizon;
     const day = PX.lightTheme;
     const moon = night && !day;
-    s.sun = night ? s.vw * 0.16 : s.vw * (day ? 0.7 : wide ? 0.6 : 0.4);
     /* sky: tones, the glow of the sun that has just gone, and torn clouds lit from below */
     const air = ramp(p.sky, 4);
     const vapour = ramp([p.cloud, blendHex(p.cloud, p.cloudLit, 0.35), p.cloudLit, blendHex(p.cloudLit, p.glint, 0.5)], 2);
@@ -473,6 +486,7 @@
 
   PX.hero = {
     raw: true,
+    eager: true,
     fill: true,
     light: { color: '#ff7a52', side: 1 },
     scale(wide, host) {
@@ -482,10 +496,13 @@
       if (wide >= 1100 && tall >= 560) return 4;
       return wide >= 720 ? 3 : 2;
     },
+    measure(s) {
+      s.block = s.vw >= 330 ? 4 : s.vw >= 205 ? 3 : 2;
+      survey(s, DUSK);
+    },
     paint(c, s) {
-      const b = s.vw >= 330 ? 4 : s.vw >= 205 ? 3 : 2;
-      s.block = b;
-      backdrop(c, s, DUSK, PX.grounds.hero);
+      const b = s.block;
+      backdrop(c, s, false, PX.grounds.hero);
       const w = Math.max((NAME[0].length * 6 - 1) * b + 12, 16 + textWidth(ROLE[1]) + (s.vw < 180 ? 4 : 14));
       const h = 2 * (8 * b + 1) + 32;
       s.panel = { x: s.vw < 180 ? 1 : s.vw < 240 ? 4 : Math.round(s.vw * 0.055), y: s.ground - h, w, h };
@@ -560,10 +577,13 @@
     light: { color: '#ff5a4a', side: 1 },
     scale: (wide) => (wide >= 1100 ? 4 : wide >= 720 ? 3 : 2),
     word: 'HI!',
-    paint(c, s) {
+    measure(s) {
       s.block = s.vw >= 180 ? 4 : 3;
-      backdrop(c, s, NIGHT, PX.grounds.contact);
-      PX.contact.layout(s);
+      survey(s, NIGHT);
+    },
+    paint(c, s) {
+      backdrop(c, s, true, PX.grounds.contact);
+      s.art = null;
     },
     setup(s) {
       s.actor = new Actor(0, 0);
@@ -577,18 +597,21 @@
       s.top = s.ground + 9 - 7 * s.block;
       s.actor.x = Math.min(s.vw - 20, s.wordX + width - s.block * 9);
       s.actor.y = s.top;
-      s.art = document.createElement('canvas');
-      s.art.width = s.back.width;
-      s.art.height = s.back.height;
-      const art = s.art.getContext('2d');
-      art.setTransform(PX.D, 0, 0, PX.D, -s.L * PX.D, 0);
-      paintGreeting(art, s);
+      s.art = null;
     },
     click(s) {
       s.greet = s.t + 2.2;
     },
     draw(c, s, t) {
       const p = s.p;
+      if (!s.art) {
+        s.art = document.createElement('canvas');
+        s.art.width = s.back.width;
+        s.art.height = s.back.height;
+        const art = s.art.getContext('2d');
+        art.setTransform(PX.D, 0, 0, PX.D, -s.L * PX.D, 0);
+        paintGreeting(art, s);
+      }
       lighthouse(c, s, p, t);
       water(c, s, p, t);
       traffic(c, s.L, s.Rt, s.horizon * 0.42, t, Math.round(s.vw / 45), [s.led.face, '#7fd3ff', '#ffc27a']);

@@ -243,10 +243,11 @@
 
   /* Reading moves him along the menu: between two links while you are between two sections. */
   function trackScroll() {
+    /* measure first, write afterwards: the other way round the page is laid out twice */
     const line = window.innerHeight * 0.4;
     const end = root.scrollHeight - window.innerHeight;
-    root.style.setProperty('--read', end > 0 ? (window.scrollY / end).toFixed(4) : 0);
     const tops = sections.map((section) => section.getBoundingClientRect().top - line);
+    $('.bar').style.setProperty('--read', end > 0 ? (window.scrollY / end).toFixed(4) : 0);
     let index = tops.findLastIndex((top) => top <= 0);
     if (window.scrollY >= end - 4) index = links.length - 1;
 
@@ -330,7 +331,7 @@
   wireWave();
   wireLists();
   PX.run();
-  applyWords();
+  trackScroll();
   window.addEventListener('scroll', trackScroll, { passive: true });
   window.addEventListener('resize', () => {
     trackScroll();

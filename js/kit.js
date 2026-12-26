@@ -72,12 +72,18 @@
     const data = new Uint32Array(image.data.buffer);
     const tone = Object.hasOwn(c, 'fillStyle') ? PX.tone : (color) => color;
     const packed = new Map();
+    let last;
+    let value;
     for (let row = 0; row < rows; row += 1) {
       for (let col = 0; col < cols; col += 1) {
         const color = paint((x0 + col) / D, (y0 + row) / D, x0 + col, y0 + row);
         if (!color) continue;
-        let value = packed.get(color);
-        if (value === undefined) packed.set(color, (value = PX.rgb(tone(color))));
+        /* neighbours often share their colour */
+        if (color !== last) {
+          last = color;
+          value = packed.get(color);
+          if (value === undefined) packed.set(color, (value = PX.rgb(tone(color))));
+        }
         data[row * cols + col] = value;
       }
     }
@@ -95,13 +101,16 @@
   function noise(x, y, wrap = 0) {
     const x0 = Math.floor(x);
     const y0 = Math.floor(y);
-    const col = (n) => (wrap ? ((n % wrap) + wrap) % wrap : n);
-    const fx = (x - x0) ** 2 * (3 - 2 * (x - x0));
-    const fy = (y - y0) ** 2 * (3 - 2 * (y - y0));
-    const [l, r] = [col(x0), col(x0 + 1)];
-    const a = grain(l, y0) + (grain(r, y0) - grain(l, y0)) * fx;
-    const b = grain(l, y0 + 1) + (grain(r, y0 + 1) - grain(l, y0 + 1)) * fx;
-    return a + (b - a) * fy;
+    const dx = x - x0;
+    const dy = y - y0;
+    const l = wrap ? ((x0 % wrap) + wrap) % wrap : x0;
+    const r = wrap ? (((x0 + 1) % wrap) + wrap) % wrap : x0 + 1;
+    const fx = dx * dx * (3 - 2 * dx);
+    const la = grain(l, y0);
+    const lb = grain(l, y0 + 1);
+    const a = la + (grain(r, y0) - la) * fx;
+    const b = lb + (grain(r, y0 + 1) - lb) * fx;
+    return a + (b - a) * (dy * dy * (3 - 2 * dy));
   }
   const rough = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1 + 9, y * 2.1 + 4) * 0.3 + noise(x * 4.3 + 2, y * 4.3 + 7) * 0.15;
 
@@ -122,18 +131,30 @@
     c.fillRect(snap(x), snap(y), snap(w), snap(h));
   }
 
+  const BITS = Object.fromEntries(Object.entries(GLYPHS).map(([char, code]) => [char, code.match(/../g).map((row) => parseInt(row, 16))]));
   function eachBlock(str, plot) {
-    [...str].forEach((char, index) => {
-      const code = GLYPHS[char] || GLYPHS[' '];
-      for (let row = 0; row < 7; row += 1) {
-        const bits = parseInt(code.substr(row * 2, 2), 16);
-        for (let col = 0; col < 5; col += 1) if (bits & (16 >> col)) plot(index, col, row);
-      }
-    });
+    for (let index = 0; index < str.length; index += 1) {
+      const rows = BITS[str[index]] || BITS[' '];
+      for (let row = 0; row < 7; row += 1) for (let col = 0; col < 5; col += 1) if (rows[row] & (16 >> col)) plot(index, col, row);
+    }
   }
 
-  function text(c, str, x, y, color, size = 1) {
-    eachBlock(str, (i, col, row) => R(c, x + (i * 6 + col) * size, y + row * size, size, size, color));
+  /* Letters go down in horizontal strokes rather than block by block. */
+  function text(c, str, x, y, color) {
+    const left = snap(x);
+    const top = snap(y);
+    c.fillStyle = color;
+    for (let index = 0; index < str.length; index += 1) {
+      const rows = BITS[str[index]] || BITS[' '];
+      for (let row = 0; row < 7; row += 1) {
+        for (let col = 0; col < 5; col += 1) {
+          if (!(rows[row] & (16 >> col))) continue;
+          const from = col;
+          while (rows[row] & (8 >> col)) col += 1;
+          c.fillRect(left + index * 6 + from, top + row, col - from + 1, 1);
+        }
+      }
+    }
   }
 
   const textWidth = (str, size = 1) => (str.length * 6 - 1) * size;
@@ -143,21 +164,60 @@
     return s - Math.floor(s);
   };
 
+  /* Discs and lines go down in as few rectangles as their steps allow. */
   function disc(c, cx, cy, r, color, squash = 1) {
     c.fillStyle = color;
     const R2 = (r + 0.3) ** 2;
     const x = snap(cx);
     const y = snap(cy);
-    for (let dy = -Math.floor(r * squash * D) / D; dy <= r * squash; dy += PIXEL) {
+    let top = -Math.floor(r * squash * D) / D;
+    let wide = null;
+    let dy = top;
+    for (; dy <= r * squash; dy += PIXEL) {
       const half = snap(Math.min(r, Math.sqrt(Math.max(0, R2 - (dy / squash) ** 2))));
-      c.fillRect(x - half, y + dy, half * 2 + PIXEL, PIXEL);
+      if (half === wide) continue;
+      if (wide !== null) c.fillRect(x - wide, y + top, wide * 2 + PIXEL, dy - top);
+      [top, wide] = [dy, half];
     }
+    c.fillRect(x - wide, y + top, wide * 2 + PIXEL, dy - top);
   }
 
   function line(c, x0, y0, x1, y1, color, width = 1) {
     const steps = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 0.5) * D);
     c.fillStyle = color;
-    for (let i = 0; i <= steps; i += 1) c.fillRect(snap(x0 + ((x1 - x0) * i) / steps), snap(y0 + ((y1 - y0) * i) / steps), width, width);
+    let [l, t] = [snap(x0), snap(y0)];
+    let [r, b] = [l, t];
+    for (let i = 1; i <= steps; i += 1) {
+      const x = snap(x0 + ((x1 - x0) * i) / steps);
+      const y = snap(y0 + ((y1 - y0) * i) / steps);
+      if ((y === t && t === b) || (x === l && l === r)) {
+        l = Math.min(l, x);
+        r = Math.max(r, x);
+        t = Math.min(t, y);
+        b = Math.max(b, y);
+        continue;
+      }
+      c.fillRect(l, t, r - l + width, b - t + width);
+      l = r = x;
+      t = b = y;
+    }
+    c.fillRect(l, t, r - l + width, b - t + width);
+  }
+
+  /* Props that never move are painted on a sheet of their own the first time and
+     copied in one piece from then on. They must cover what they draw on: no glow. */
+  function still(c, s, name, [x, y, w, h], paint) {
+    let sheet = s.props[name];
+    if (!sheet) {
+      sheet = s.props[name] = document.createElement('canvas');
+      sheet.width = w * D;
+      sheet.height = h * D;
+      const b = PX.themed(sheet.getContext('2d'));
+      b.setTransform(D, 0, 0, D, -x * D, -y * D);
+      paint(b);
+    }
+    c.imageSmoothingEnabled = false;
+    c.drawImage(sheet, x, y, w, h);
   }
 
   /* The tones of the sky melt into each other in an ordered pattern. */
@@ -282,8 +342,9 @@
     R(c, left, y, w, 11, '#120d10');
     hatch(c, left, y + 6, w, 5, 0.375);
     text(c, str, left + 3, y + 2, color);
-    const core = blendHex(color, '#ffffff', 0.5);
-    eachBlock(str, (i, col, row) => R(c, left + 3 + i * 6 + col, y + 2 + row, PIXEL, PIXEL, core));
+    const top = snap(y + 2);
+    c.fillStyle = blendHex(color, '#ffffff', 0.5);
+    eachBlock(str, (i, col, row) => c.fillRect(left + 3 + i * 6 + col, top + row, PIXEL, PIXEL));
   }
 
   /* The word Linux in katakana, for the signs of the city. */
@@ -511,52 +572,105 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stages = [];
 
+  /* rough() for a whole picture, row by row: each cell of the noise is worked out once. */
+  function roughRows(width, sx, sy) {
+    const layers = [[1, 0, 0, 0.55], [2.1, 9, 4, 0.3], [4.3, 2, 7, 0.15]].map(([zoom, dx, dy, weight]) => {
+      const cell = new Int32Array(width);
+      const ease = new Float64Array(width);
+      for (let ix = 0; ix < width; ix += 1) {
+        const u = (ix / D) * sx * zoom + dx;
+        cell[ix] = Math.floor(u);
+        const k = u - cell[ix];
+        ease[ix] = k * k * (3 - 2 * k);
+      }
+      const size = cell[width - 1] + 2;
+      return { zoom, dy, weight, cell, ease, row: null, a: new Float64Array(size), b: new Float64Array(size) };
+    });
+    const out = new Float64Array(width);
+    return (iy) => {
+      out.fill(0);
+      for (const layer of layers) {
+        const { cell, ease, a, b, weight } = layer;
+        const v = (iy / D) * sy * layer.zoom + layer.dy;
+        const y0 = Math.floor(v);
+        if (y0 !== layer.row) {
+          layer.row = y0;
+          for (let n = 0; n < a.length; n += 1) {
+            a[n] = grain(n, y0);
+            b[n] = grain(n, y0 + 1);
+          }
+        }
+        const k = v - y0;
+        const fy = k * k * (3 - 2 * k);
+        for (let ix = 0; ix < width; ix += 1) {
+          const n = cell[ix];
+          const p = a[n] + (a[n + 1] - a[n]) * ease[ix];
+          const q = b[n] + (b[n + 1] - b[n]) * ease[ix];
+          out[ix] += (p + (q - p) * fy) * weight;
+        }
+      }
+      return out;
+    };
+  }
+
   /* Light for a painted room: lamps lift the wall around them, the rest falls
      into shade, and plaster and concrete get their grain. */
-  function relight(b, s) {
-    const { width, height } = b.canvas;
-    const image = b.getImageData(0, 0, width, height);
+  function relight(from, to, s) {
+    const { width, height } = from.canvas;
+    const image = from.getImageData(0, 0, width, height);
     const data = image.data;
     const day = PX.lightTheme;
     const lamps = s.scene.lamps.map(([x, y, r, color, power]) => {
       const n = PX.rgb(PX.tone(color));
-      return [x - s.L, y, r, [n & 255, (n >> 8) & 255, (n >> 16) & 255], power];
+      return { x: x - s.L, y, r, red: n & 255, green: (n >> 8) & 255, blue: (n >> 16) & 255, power };
     });
+    const [base, depth, lit, tint] = day ? [0.97, 0.05, 0.03, 0.03] : [0.8, 0.34, 0.75, 0.085];
     const floor = s.vh - 12;
+    const plaster = roughRows(width, 0.05, 0.07);
     for (let iy = 0; iy < height; iy += 1) {
       const y = iy / D;
       const keep = Math.max(0, Math.min(1, (y - floor) / 11));
       if (keep === 1) break;
+      const wall = plaster(iy);
+      const near = lamps.filter((lamp) => Math.abs(y - lamp.y) * 1.15 < lamp.r);
       for (let ix = 0; ix < width; ix += 1) {
-        const x = ix / D;
         const spot = PX.bayer(ix, iy) - 0.5;
-        let level = (day ? 0.97 : 0.8) + (rough(x * 0.05, y * 0.07) - 0.5) * (day ? 0.05 : 0.34);
-        const add = [0, 0, 0];
-        for (const [lx, ly, r, color, power] of lamps) {
-          const d = Math.hypot(x - lx, (y - ly) * 1.15) / r;
+        let level = base + (wall[ix] - 0.5) * depth;
+        let red = 0;
+        let green = 0;
+        let blue = 0;
+        for (let n = 0; n < near.length; n += 1) {
+          const lamp = near[n];
+          const dx = ix / D - lamp.x;
+          if (dx >= lamp.r || -dx >= lamp.r) continue;
+          const d = Math.hypot(dx, (y - lamp.y) * 1.15) / lamp.r;
           if (d >= 1) continue;
-          const lift = Math.max(0, Math.round(((1 - d) ** 1.7 * 6 + spot * 0.9))) / 6 * power;
-          level += lift * (day ? 0.03 : 0.75);
-          for (let n = 0; n < 3; n += 1) add[n] += color[n] * lift * (day ? 0.03 : 0.085);
+          const lift = Math.max(0, Math.round((1 - d) ** 1.7 * 6 + spot * 0.9)) / 6 * lamp.power;
+          level += lift * lit;
+          red += lamp.red * lift * tint;
+          green += lamp.green * lift * tint;
+          blue += lamp.blue * lift * tint;
         }
         level = Math.round(level * 14 + spot * 0.8) / 14;
         const i = (iy * width + ix) * 4;
-        for (let n = 0; n < 3; n += 1) data[i + n] += (data[i + n] * level + add[n] - data[i + n]) * (1 - keep);
+        data[i] += (data[i] * level + red - data[i]) * (1 - keep);
+        data[i + 1] += (data[i + 1] * level + green - data[i + 1]) * (1 - keep);
+        data[i + 2] += (data[i + 2] * level + blue - data[i + 2]) * (1 - keep);
       }
     }
-    b.putImageData(image, 0, 0);
+    to.putImageData(image, 0, 0);
   }
+  const easel = document.createElement('canvas');
 
   /* A scene is drawn into a buffer with D pixels per unit, then copied to the
-     visible canvas enlarged, so pixels stay even at any screen density.
+     visible canvas enlarged, so pixels stay even at any screen density. When
+     each one covers a whole number of screen pixels the browser enlarges the
+     buffer itself and there is nothing to copy.
      Narrow screens pan the world to keep the character in frame. */
   class Stage {
     constructor(canvas, scene) {
       this.canvas = canvas;
-      this.view = canvas.getContext('2d');
-      this.buffer = document.createElement('canvas');
-      this.c = this.buffer.getContext('2d');
-      if (!scene.raw) PX.themed(this.c);
+      this.sheet = document.createElement('canvas');
       this.back = document.createElement('canvas');
       this.scene = scene;
       this.t = 0;
@@ -605,14 +719,20 @@
       this.vw = Math.ceil(cssWidth / this.scale);
       this.vh = this.scene.fill ? Math.ceil(host.clientHeight / this.scale) : this.scene.height;
       this.world = this.scene.world || this.vw;
-      const zoom = Math.max(1, Math.min(4, Math.ceil((this.scale / D) * window.devicePixelRatio - 0.02)));
-      const size = [this.vw, this.vh, this.scale, zoom].join();
+      const exact = (this.scale / D) * window.devicePixelRatio;
+      const whole = Number.isInteger(exact);
+      const zoom = whole ? 1 : Math.max(1, Math.min(4, Math.ceil(exact - 0.02)));
+      const size = [this.vw, this.vh, this.scale, zoom, whole].join();
       if (this.size === size) return;
       this.size = size;
-      this.buffer.width = this.vw * D;
-      this.buffer.height = this.vh * D;
       this.canvas.width = this.vw * D * zoom;
       this.canvas.height = this.vh * D * zoom;
+      this.canvas.style.imageRendering = whole ? 'pixelated' : '';
+      this.sheet.width = whole ? 0 : this.vw * D;
+      this.sheet.height = whole ? 0 : this.vh * D;
+      this.buffer = whole ? this.canvas : this.sheet;
+      this.c = this.buffer.getContext('2d');
+      if (!this.scene.raw) PX.themed(this.c);
       this.canvas.style.width = `${this.vw * this.scale}px`;
       this.canvas.style.height = `${this.vh * this.scale}px`;
       const slack = Math.max(0, Math.ceil((this.vw - this.world) / 2));
@@ -625,21 +745,31 @@
     }
 
     /* Backdrops are costly: one that is off screen waits until it is needed.
-       The cove is the exception, its actors stand on what it measures. */
+       Only the opening is painted at once. */
     repaint() {
-      this.stale = !this.visible && !this.scene.raw;
+      if (this.scene.measure) this.scene.measure(this);
+      this.stale = !this.visible && !this.scene.eager;
       if (!this.stale) this.paint();
     }
 
     paint() {
       this.stale = false;
+      this.props = {};
       this.back.width = (this.Rt - this.L) * D;
       this.back.height = this.vh * D;
-      const b = this.back.getContext('2d', { willReadFrequently: Boolean(this.scene.lamps) });
+      /* Adding the light means reading the picture, which keeps a canvas away from
+         the graphics card. That happens on the easel: the backdrop is used every frame. */
+      const lit = Boolean(this.scene.lamps);
+      const back = this.back.getContext('2d');
+      const b = lit ? easel.getContext('2d', { willReadFrequently: true }) : back;
+      if (lit) {
+        easel.width = this.back.width;
+        easel.height = this.back.height;
+      }
       if (!this.scene.raw) PX.themed(b);
       b.setTransform(D, 0, 0, D, -this.L * D, 0);
       this.scene.paint(b, this);
-      if (this.scene.lamps) relight(b, this);
+      if (lit) relight(b, back, this);
     }
 
     choose(index, byUser) {
@@ -713,8 +843,10 @@
         if (!this.entered) this.boot(c, 0);
         else if (this.t - this.bootAt < BOOT) this.boot(c, (this.t - this.bootAt) / BOOT);
       }
-      this.view.imageSmoothingEnabled = false;
-      this.view.drawImage(this.buffer, 0, 0, this.canvas.width, this.canvas.height);
+      if (this.buffer === this.canvas) return;
+      const view = this.canvas.getContext('2d');
+      view.imageSmoothingEnabled = false;
+      view.drawImage(this.buffer, 0, 0, this.canvas.width, this.canvas.height);
     }
 
     /* Wet floor: the scene upside down, broken by ripples and gone before the text. */
@@ -794,7 +926,7 @@
     }
     prepare();
     let pending = 0;
-    window.addEventListener('resize', () => {
+    const refit = () => {
       cancelAnimationFrame(pending);
       pending = requestAnimationFrame(() => {
         for (const stage of stages) {
@@ -803,7 +935,12 @@
         }
         prepare();
       });
-    });
+    };
+    window.addEventListener('resize', refit);
+    /* Scenes that fill their box also follow it when the text beside them changes
+       height: a typeface that arrives late, another language. */
+    const boxes = new ResizeObserver(refit);
+    for (const stage of stages) if (stage.scene.fill) boxes.observe(stage.canvas.parentElement);
     const settleAll = () => {
       if (!reduced.matches && !PX.paused) return;
       for (const stage of stages) {
@@ -820,5 +957,5 @@
     requestAnimationFrame(loop);
   }
 
-  Object.assign(PX, { plane, ramp, dither, blendHex, noise, rough, grain, hatch, glints, snap, R, text, textWidth, eachBlock, glow, sign, kana, fade, plating, skyline, traffic, hash, disc, line, sky, gull, box, flow, Actor, Stage, stages, run, prepare, reduced });
+  Object.assign(PX, { plane, ramp, dither, blendHex, noise, rough, grain, hatch, glints, snap, R, text, textWidth, eachBlock, glow, sign, still, kana, fade, plating, skyline, traffic, hash, disc, line, sky, gull, box, flow, Actor, Stage, stages, run, prepare, reduced });
 })();

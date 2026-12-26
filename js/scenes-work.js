@@ -4,7 +4,7 @@
    repository and only runs at full tilt while the character operates it. */
 (() => {
   const PX = window.PX;
-  const { R, plane, ramp, dither, noise, rough, hatch, glints, text, textWidth, hash, disc, line, sky, gull, box, flow, glow, sign, plating, skyline, traffic, poses, Actor, INK } = PX;
+  const { R, plane, ramp, dither, noise, rough, hatch, glints, text, textWidth, hash, disc, line, sky, gull, box, flow, glow, sign, still, plating, skyline, traffic, poses, Actor, INK } = PX;
   const WORLD = 340;
   const HEIGHT = 150;
   const FLOOR = 126;
@@ -114,22 +114,23 @@
       for (let i = 0; i < 4; i += 1) R(c, sx + 0.5 - 1 - i, sy + 7 + i * 0.5, 3 + i * 2, 0.5, i ? '#dfe7e8' : INK);
       if (s.at(0) >= 0) flow(c, [[sx - 4, sy + 14], [38, 66]], t, ['#5fb3b5', '#eadbd3', '#eac087'], 44, 13, 3);
 
-      /* map billboard */
-      box(c, 219, 10, 104, 60, '#191c24', '#2c313a');
-      R(c, 230, 71, 3, 44, INK);
-      R(c, 309, 71, 3, 44, INK);
-      /* coast, relief on land and depth lines at sea */
-      for (let i = 0; i < 58; i += 0.5) {
-        const coast = 34 + Math.sin(i * 0.16) * 6 + Math.sin(i * 0.4) * 2 + Math.sin(i * 1.3) * 0.8 - i * 0.35;
-        R(c, 220, 11 + i, coast, 0.5, '#2a2f36');
-        R(c, 220 + coast, 11 + i, 1, 0.5, '#7f9498');
-        for (let n = 1; n < 6; n += 1) {
-          const at = coast + n * (8 + n * 1.5) + Math.sin(i * 0.2 + n) * 2;
-          if (at < 102) R(c, 220 + at, 11 + i, 0.5, 0.5, n % 2 ? '#24434c' : '#1f343d');
+      still(c, s, 'billboard', [218, 9, 107, 107], (b) => {
+        box(b, 219, 10, 104, 60, '#191c24', '#2c313a');
+        R(b, 230, 71, 3, 44, INK);
+        R(b, 309, 71, 3, 44, INK);
+        /* coast, relief on land and depth lines at sea */
+        for (let i = 0; i < 58; i += 0.5) {
+          const coast = 34 + Math.sin(i * 0.16) * 6 + Math.sin(i * 0.4) * 2 + Math.sin(i * 1.3) * 0.8 - i * 0.35;
+          R(b, 220, 11 + i, coast, 0.5, '#2a2f36');
+          R(b, 220 + coast, 11 + i, 1, 0.5, '#7f9498');
+          for (let n = 1; n < 6; n += 1) {
+            const at = coast + n * (8 + n * 1.5) + Math.sin(i * 0.2 + n) * 2;
+            if (at < 102) R(b, 220 + at, 11 + i, 0.5, 0.5, n % 2 ? '#24434c' : '#1f343d');
+          }
+          for (let n = 1; n < 4; n += 1) if (coast - n * 9 > 2) R(b, 220 + coast - n * 9 + Math.sin(i * 0.3 + n) * 1.5, 11 + i, 0.5, 0.5, '#3b434c');
         }
-        for (let n = 1; n < 4; n += 1) if (coast - n * 9 > 2) R(c, 220 + coast - n * 9 + Math.sin(i * 0.3 + n) * 1.5, 11 + i, 0.5, 0.5, '#3b434c');
-      }
-      for (let i = 0; i < 5; i += 1) R(c, 220, 20 + i * 11, 102, 0.5, '#20262e');
+        for (let i = 0; i < 5; i += 1) R(b, 220, 20 + i * 11, 102, 0.5, '#20262e');
+      });
       sign(c, 'MAPBOX', 294, 13, '#97ccca');
       FARMS.forEach(([, k], i) => {
         const mx = 262 + i * 16;
@@ -145,11 +146,19 @@
       gloria.machines(c, s, t, surface, H);
     },
     sea(c, s, t, surface, H) {
-      for (let x = Math.floor(s.L); x < s.Rt; x += 1) {
-        const y = PX.snap(surface(x));
-        R(c, x, y, 1, 150 - y, '#223945');
-        R(c, x, y, 1, 0.5, Math.sin(x * 0.4 + t) > 0.2 ? '#8fc4c0' : '#4a8b90');
-        R(c, x, y + 1, 1, 0.5, '#33606a');
+      /* columns at the same height go down as one piece */
+      const level = (x) => PX.snap(surface(x));
+      const shines = (x) => Math.sin(x * 0.4 + t) > 0.2;
+      for (let x = Math.floor(s.L), next; x < s.Rt; x = next) {
+        const y = level(x);
+        for (next = x + 1; next < s.Rt && level(next) === y; ) next += 1;
+        R(c, x, y, next - x, 150 - y, '#223945');
+        R(c, x, y + 1, next - x, 0.5, '#33606a');
+        for (let from = x, to; from < next; from = to) {
+          const lit = shines(from);
+          for (to = from + 1; to < next && shines(to) === lit; ) to += 1;
+          R(c, from, y, to - from, 0.5, lit ? '#8fc4c0' : '#4a8b90');
+        }
       }
       for (const [deep, level] of [[7, 0.125], [12, 0.25], [18, 0.375], [26, 0.5]]) hatch(c, s.L, 113 + deep, s.Rt - s.L, 37 - deep, level);
       glints(c, s.L, s.Rt, 117, 146, '#3f737b', t);
@@ -193,26 +202,27 @@
 
     },
     machines(c, s, t, surface, H) {
-      /* dish */
-      box(c, 26, 112, 20, 12, '#596776', '#eadbd3', '#494e56');
-      R(c, 34, 84, 4, 28, INK);
-      R(c, 35, 84, 2, 28, '#494e56');
-      /* bowl seen from the side, tilted to the satellite: rim, inside and ribs */
-      const [ux, uy] = [0.62, -0.78];
-      for (const [grow, shade] of [[1, null], [0, true]]) {
-        for (let a = -15 - grow; a <= 15 + grow; a += 0.5) {
-          const deep = 6 * (1 - (a / 15) ** 2);
-          for (let d = -grow; d <= deep + grow; d += 0.5) {
-            const px = 38 - uy * a - ux * d;
-            const py = 77 + ux * a - uy * d;
-            const k = d / Math.max(1, deep);
-            R(c, px, py, 1, 1, !shade ? INK : d < 0.6 ? '#dfe7e8' : Math.abs(a % 5) < 0.4 ? '#54606d' : k > 0.6 ? '#4a5a69' : a < -3 ? '#8fa6b4' : '#6a8296');
+      still(c, s, 'dish', [20, 64, 34, 62], (b) => {
+        box(b, 26, 112, 20, 12, '#596776', '#eadbd3', '#494e56');
+        R(b, 34, 84, 4, 28, INK);
+        R(b, 35, 84, 2, 28, '#494e56');
+        /* bowl seen from the side, tilted to the satellite: rim, inside and ribs */
+        const [ux, uy] = [0.62, -0.78];
+        for (const [grow, shade] of [[1, null], [0, true]]) {
+          for (let a = -15 - grow; a <= 15 + grow; a += 0.5) {
+            const deep = 6 * (1 - (a / 15) ** 2);
+            for (let d = -grow; d <= deep + grow; d += 0.5) {
+              const px = 38 - uy * a - ux * d;
+              const py = 77 + ux * a - uy * d;
+              const k = d / Math.max(1, deep);
+              R(b, px, py, 1, 1, !shade ? INK : d < 0.6 ? '#dfe7e8' : Math.abs(a % 5) < 0.4 ? '#54606d' : k > 0.6 ? '#4a5a69' : a < -3 ? '#8fa6b4' : '#6a8296');
+            }
           }
         }
-      }
-      line(c, 31, 68, 44, 69, '#8fa6b4', 0.5);
-      line(c, 45, 87, 44, 69, '#8fa6b4', 0.5);
-      disc(c, 44, 69, 2, INK);
+        line(b, 31, 68, 44, 69, '#8fa6b4', 0.5);
+        line(b, 45, 87, 44, 69, '#8fa6b4', 0.5);
+        disc(b, 44, 69, 2, INK);
+      });
       disc(c, 44, 69, 1.2, s.at(0) >= 0 && t % 0.6 < 0.3 ? '#ff5a4a' : '#8a4334');
 
       /* nightly job */
@@ -345,12 +355,20 @@
           const from = x - 32 + i * 0.75 + (i / 15) ** 3 * 5;
           const to = x + 35 - i * 0.72 - (i / 15) ** 2 * 4;
           const rise = (px) => -(((px - x) / 34) ** 2) * (px > x ? 5 : 2.4) * (1 - i / 15);
-          for (let px = from; px < to; px += 0.5) {
+          /* planks of one colour and height go down as one piece */
+          let [start, top, color] = [from, 0, ''];
+          let px = from;
+          for (; px < to; px += 0.5) {
             const edge = px - from < 1 || to - px < 1 || i < 0.5 || i > 14;
             const bow = (px - from) / (to - from);
             const paint = i < 2 ? '#eadbd3' : i < 9 ? (i % 2.5 < 0.5 ? '#4f73a8' : bow > 0.8 ? '#5f86bf' : bow < 0.22 ? '#a4c2ea' : '#7fa6d8') : i < 10 ? '#eadbd3' : bow < 0.3 ? '#8a4a3e' : '#532d2c';
-            R(c, px, y - 8 + i + rise(px), 0.5, 1, edge ? INK : i > 2 && i < 9 && hash(Math.floor(px) * 3) > 0.93 ? '#8a5f4a' : paint);
+            const wood = edge ? INK : i > 2 && i < 9 && hash(Math.floor(px) * 3) > 0.93 ? '#8a5f4a' : paint;
+            const high = PX.snap(y - 8 + i + rise(px));
+            if (wood === color && high === top) continue;
+            if (color) R(c, start, top, px - start, 1, color);
+            [start, top, color] = [px, high, wood];
           }
+          R(c, start, top, px - start, 1, color);
         }
         for (let px = x - 26; px < x + 30; px += 6) {
           R(c, px, y - 13 - (((px - x) / 34) ** 2) * (px > x ? 5 : 2.4), 0.5, 5, '#c9bcb6');

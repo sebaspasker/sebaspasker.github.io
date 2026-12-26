@@ -74,7 +74,12 @@
 
   /* Cloth and skin come as four tones, from shadow to light, plus an outline.
      A fifth tone is the shine of leather. */
-  const material = (line, ...tones) => ({ line, tones, far: [tones[0], tones[0], tones[1], tones[2]] });
+  const material = (line, ...tones) => ({
+    line: rgb(line),
+    tones,
+    near: tones.map(rgb),
+    far: [tones[0], tones[0], tones[1], tones[2]].map(rgb)
+  });
   const skin = material('#2b1712', '#74432f', '#a66b4d', '#cd9570', '#e8b992');
   const leather = material('#120905', '#2b180f', '#4a2a1a', '#6c4027', '#8c5838', '#ab7850');
   const jeans = material('#0b0d16', '#181d31', '#262f4b', '#374468', '#566690');
@@ -182,13 +187,12 @@
   let lightX = 0.75;
   const LIGHT_Y = -0.66;
 
-  function put(x, y, color, edge = 0) {
-    x = Math.round(x);
-    y = Math.round(y);
-    if (x < 0 || y < 0 || x >= FW || y >= FH) return;
-    const i = y * FW + x;
-    data[i] = rgb(color);
-    outline[i] = edge;
+  /* The part of the sprite in use; the rest is empty and can be skipped. */
+  let area = [FW, FH, -1, -1];
+  function claim(x0, y0, x1, y1) {
+    const box = [Math.max(0, x0), Math.max(0, y0), Math.min(FW - 1, Math.floor(x1)), Math.min(FH - 1, Math.floor(y1))];
+    area = [Math.min(area[0], box[0]), Math.min(area[1], box[1]), Math.max(area[2], box[2]), Math.max(area[3], box[3])];
+    return box;
   }
 
   /* Tone for a surface that faces the light by v, from -1 to 1. */
@@ -203,34 +207,33 @@
     const dx = bx - ax;
     const dy = by - ay;
     const len = dx * dx + dy * dy || 1;
+    const long = Math.sqrt(len);
     const pad = Math.max(ra, rb) + 2;
-    const x0 = Math.floor(Math.min(ax, bx) - pad);
-    const x1 = Math.max(ax, bx) + pad;
-    const y0 = Math.floor(Math.min(ay, by) - pad);
-    const y1 = Math.max(ay, by) + pad;
-    for (const edge of [1, 0]) {
-      for (let y = y0; y <= y1; y += 1) {
-        for (let x = x0; x <= x1; x += 1) {
-          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len));
-          const ex = x - ax - dx * t;
-          const ey = y - ay - dy * t;
-          const r = ra + (rb - ra) * t;
-          const d = Math.hypot(ex, ey);
-          if (d > r + edge) continue;
-          let used = cloth;
-          let lift = 0;
-          if (paint) {
-            const side = (dx * ey - dy * ex) / Math.sqrt(len) / r;
-            const got = paint(t, side);
-            if (Array.isArray(got)) [used, lift] = got;
-            else if (typeof got === 'string') {
-              put(x, y, edge ? cloth.line : got, edge);
-              continue;
-            } else if (got) used = got;
-          }
-          if (edge) put(x, y, used.line, 1);
-          else put(x, y, tone(far ? used.far : used.tones, (ex * lightX + ey * LIGHT_Y) / r + 0.12 + lift, x, y));
+    const [x0, y0, x1, y1] = claim(Math.floor(Math.min(ax, bx) - pad), Math.floor(Math.min(ay, by) - pad), Math.max(ax, bx) + pad, Math.max(ay, by) + pad);
+    for (let y = y0; y <= y1; y += 1) {
+      for (let x = x0; x <= x1; x += 1) {
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len));
+        const ex = x - ax - dx * t;
+        const ey = y - ay - dy * t;
+        const r = ra + (rb - ra) * t;
+        const d = ex * ex + ey * ey;
+        if (d > (r + 1) * (r + 1)) continue;
+        /* the last pixel all around is outline */
+        const edge = d > r * r;
+        let used = cloth;
+        let lift = 0;
+        let flat = 0;
+        if (paint) {
+          const got = paint(t, (dx * ey - dy * ex) / long / r);
+          if (Array.isArray(got)) {
+            used = got[0];
+            lift = got[1];
+          } else if (typeof got === 'string') flat = rgb(got);
+          else if (got) used = got;
         }
+        const i = y * FW + x;
+        outline[i] = edge ? 1 : 0;
+        data[i] = edge ? used.line : flat || tone(far ? used.far : used.near, (ex * lightX + ey * LIGHT_Y) / r + 0.12 + lift, x, y);
       }
     }
   }
@@ -303,30 +306,33 @@
     /* hips, waist, chest and the slope of the shoulders */
     const width = (u) => (u > 13.6 ? 5 - (u - 13.6) * 0.95 : u > 5 ? 3.75 + Math.sin(((u - 5) / 8.6) * 1.57) * 1.25 : 3.95 - Math.sin((Math.max(0, u) / 5) * 3.14) * 0.22);
     const pad = 9 * D;
-    for (const edge of [1, 0]) {
-      for (let y = Math.floor(Math.min(hy, ny) * D - pad); y <= Math.max(hy, ny) * D + pad; y += 1) {
-        for (let x = Math.floor(Math.min(hx, nx) * D - pad); x <= Math.max(hx, nx) * D + pad; x += 1) {
-          const px = x / D - hx;
-          const py = y / D - hy;
-          const u = px * dx + py * dy;
-          const v = -px * dy + py * dx;
-          const over = edge / D;
-          if (u < -1.8 - over || u > SPINE + over) continue;
-          const w = width(Math.min(SPINE, u));
-          if (Math.abs(v) > w + over) continue;
-          const got = outfit.top(u, v);
-          const [cloth, lift] = Array.isArray(got) ? got : [got, 0];
-          if (edge) {
-            put(x, y, cloth.line, 1);
-            continue;
-          }
-          /* round chest: the normal follows v, the shoulders face up */
-          const across = v / w;
-          const nX = -dy * across + dx * Math.max(0, (u - 11) / 6);
-          const nY = dx * across + dy * Math.max(0, (u - 11) / 6);
-          const fold = Math.sin(u * 1.5 + v * 0.9) > 0.86 && u > 2 && u < 9 ? -0.4 : 0;
-          put(x, y, tone(cloth.tones, nX * lightX + nY * LIGHT_Y + 0.08 + lift + fold, x, y));
+    const [x0, y0, x1, y1] = claim(Math.floor(Math.min(hx, nx) * D - pad), Math.floor(Math.min(hy, ny) * D - pad), Math.max(hx, nx) * D + pad, Math.max(hy, ny) * D + pad);
+    const over = 1 / D;
+    for (let y = y0; y <= y1; y += 1) {
+      for (let x = x0; x <= x1; x += 1) {
+        const px = x / D - hx;
+        const py = y / D - hy;
+        const u = px * dx + py * dy;
+        if (u < -1.8 - over || u > SPINE + over) continue;
+        const v = -px * dy + py * dx;
+        const w = width(Math.min(SPINE, u));
+        if (Math.abs(v) > w + over) continue;
+        const got = outfit.top(u, v);
+        const cloth = Array.isArray(got) ? got[0] : got;
+        const i = y * FW + x;
+        if (u < -1.8 || u > SPINE || Math.abs(v) > w) {
+          data[i] = cloth.line;
+          outline[i] = 1;
+          continue;
         }
+        /* round chest: the normal follows v, the shoulders face up */
+        const lift = Array.isArray(got) ? got[1] : 0;
+        const across = v / w;
+        const nX = -dy * across + dx * Math.max(0, (u - 11) / 6);
+        const nY = dx * across + dy * Math.max(0, (u - 11) / 6);
+        const fold = u > 2 && u < 9 && Math.sin(u * 1.5 + v * 0.9) > 0.86 ? -0.4 : 0;
+        data[i] = tone(cloth.near, nX * lightX + nY * LIGHT_Y + 0.08 + lift + fold, x, y);
+        outline[i] = 0;
       }
     }
   }
@@ -342,11 +348,16 @@
     const mirror = pose.headFlip ? -1 : 1;
     const fx = Math.round(cx * D);
     const fy = Math.round(cy * D);
-    const plot = (x, y, color, edge) => {
+    claim(fx - HEAD_H, fy - HEAD_H, fx + HEAD_H, fy + HEAD_H);
+    const plot = (x, y, color, edge = 0) => {
       let px = (x - (HEAD_W - 1) / 2) * mirror;
       let py = y - (HEAD_H - 1) / 2;
       for (let i = 0; i < turn; i += 1) [px, py] = [-py, px];
-      put(Math.floor(fx + px), Math.floor(fy + py), color, edge);
+      px = Math.floor(fx + px);
+      py = Math.floor(fy + py);
+      if (px < 0 || py < 0 || px >= FW || py >= FH) return;
+      data[py * FW + px] = typeof color === 'string' ? rgb(color) : color;
+      outline[py * FW + px] = edge;
     };
     const each = (visit) => {
       for (let y = 0; y < HEAD_H; y += 1) for (let x = 0; x < HEAD_W; x += 1) if (HEAD[y][x] !== '.') visit(x, y, HEAD[y][x]);
@@ -395,13 +406,37 @@
   sprite.height = FH;
   const spriteContext = sprite.getContext('2d');
 
+  /* The sprite is only worked out again when the figure changes. */
+  let drawn = '';
+  function drawFigure(ctx, x, y, pose, outfitName, flip) {
+    const key = JSON.stringify([pose, outfitName, Boolean(flip), PX.light]);
+    if (key !== drawn) {
+      drawn = key;
+      const [l, t, r, b] = area;
+      data.fill(0, t * FW, (b + 1) * FW);
+      outline.fill(0, t * FW, (b + 1) * FW);
+      area = [FW, FH, -1, -1];
+      lightX = 0.75 * (PX.light.side || 1) * (flip ? -1 : 1);
+      build(pose, outfits[outfitName]);
+      lightEdge(flip);
+      /* the old picture has to go too */
+      if (r >= l) spriteContext.clearRect(l, t, r - l + 1, b - t + 1);
+      spriteContext.putImageData(image, 0, 0, area[0], area[1], area[2] - area[0] + 1, area[3] - area[1] + 1);
+    }
+    const [l, t, r, b] = area;
+    const w = r - l + 1;
+    const h = b - t + 1;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(Math.round(x * D) / D, Math.round(y * D) / D);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(sprite, l, t, w, h, l / D - OX, t / D - OY, w / D, h / D);
+    ctx.restore();
+  }
+
   /* pose: hip [x,y], lean (deg, forward positive), legN/legF feet [x,y],
      armN/armF hands relative to the shoulder (or absolute with handsAbs). */
-  function drawFigure(ctx, x, y, pose, outfitName, flip) {
-    const outfit = outfits[outfitName];
-    data.fill(0);
-    outline.fill(0);
-    lightX = 0.75 * (PX.light.side || 1) * (flip ? -1 : 1);
+  function build(pose, outfit) {
     const hx = OX + pose.hip[0];
     const hy = OY + pose.hip[1];
     const lean = ((pose.lean || 0) * Math.PI) / 180;
@@ -423,7 +458,6 @@
       }
       leg(hx - sideX * 1.2, hy - sideY * 1.2, pose.legN, pose.kneeN || 1, outfit, false, pose.toeN, pose.legScale);
       arm(sx - sideX * 2, sy - sideY * 2, hand(pose.armN), pose.bendN || 1, outfit, false);
-      stamp(ctx, x, y, flip);
       return;
     }
     if (pose.armF) arm(sx + sideX * 2.2, sy + sideY * 2.2, hand(pose.armF), pose.bendF || 1, outfit, true);
@@ -449,31 +483,18 @@
     if (pose.folded) foldArms(sx, sy, pose.folded, outfit);
     if (pose.armFront) arm(sx + sideX * 2.2, sy + sideY * 2.2, hand(pose.armFront), pose.bendF || 1, outfit, true);
     if (pose.armN) arm(sx - sideX * 2.1, sy - sideY * 2.1, hand(pose.armN), pose.bendN || 1, outfit, false);
-
-    stamp(ctx, x, y, flip);
   }
 
   /* The outline facing the light turns into a lit edge. */
   function lightEdge(flip) {
     const side = (PX.light.side || 1) * (flip ? -1 : 1);
     const lit = rgb(PX.light.color);
-    for (let y = 1; y < FH - 1; y += 1) {
-      for (let x = 1; x < FW - 1; x += 1) {
+    for (let y = Math.max(1, area[1]); y <= Math.min(FH - 2, area[3]); y += 1) {
+      for (let x = Math.max(1, area[0]); x <= Math.min(FW - 2, area[2]); x += 1) {
         const i = y * FW + x;
         if (outline[i] && data[i + side] === 0 && (data[i - side] !== 0 || data[i + FW] !== 0)) data[i] = lit;
       }
     }
-  }
-
-  function stamp(ctx, x, y, flip) {
-    lightEdge(flip);
-    spriteContext.putImageData(image, 0, 0);
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.translate(Math.round(x * D) / D, Math.round(y * D) / D);
-    if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(sprite, -OX, -OY, W, H);
-    ctx.restore();
   }
 
   const TAU = Math.PI * 2;
