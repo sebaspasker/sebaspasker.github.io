@@ -253,6 +253,6 @@ PREFS.words.ca = {
   'den.text': 'Sempre queda una cosa més per ajustar.',
   'contact.scene': 'La Cala Cantalar amb el far encés. Sebastian saluda assegut sobre unes lletres roges enormes.',
   'contact.title': 'Parlem',
-  'contact.lede': 'Si necessites algú per al teu backend, o només et ve de gust parlar de Linux, escriu-me.',
+  'contact.lede': 'Si necessites algú per al teu projecte, o només et ve de gust parlar de Linux, escriu-me.',
   'contact.word': 'HOLA'
 };

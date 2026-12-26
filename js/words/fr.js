@@ -253,6 +253,6 @@ PREFS.words.fr = {
   'den.text': 'Il reste toujours une chose à régler.',
   'contact.scene': 'La Cala Cantalar, phare allumé. Sebastian salue, assis sur de grandes lettres rouges.',
   'contact.title': 'Parlons-en',
-  'contact.lede': 'Si tu cherches quelqu\'un pour ton backend, ou si tu as juste envie de parler de Linux, écris-moi.',
+  'contact.lede': 'Si tu cherches quelqu\'un pour ton projet, ou si tu as juste envie de parler de Linux, écris-moi.',
   'contact.word': 'SALUT'
 };

@@ -253,6 +253,6 @@ PREFS.words.nl = {
   'den.text': 'Er is altijd nog iets om bij te stellen.',
   'contact.scene': 'Cala Cantalar met de vuurtoren aan. Sebastian zwaait vanaf grote rode letters.',
   'contact.title': 'Laten we praten',
-  'contact.lede': 'Zoek je iemand voor je backend, of wil je gewoon over Linux praten? Schrijf me dan.',
+  'contact.lede': 'Zoek je iemand voor je project, of wil je gewoon over Linux praten? Schrijf me dan.',
   'contact.word': 'HOI!'
 };

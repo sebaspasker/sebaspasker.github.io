@@ -253,6 +253,6 @@ PREFS.words.it = {
   'den.text': 'C\'è sempre un\'altra cosa da sistemare.',
   'contact.scene': 'La Cala Cantalar con il faro acceso. Sebastian saluta seduto su grandi lettere rosse.',
   'contact.title': 'Parliamo',
-  'contact.lede': 'Se ti serve qualcuno per il backend, o vuoi solo parlare di Linux, scrivimi.',
+  'contact.lede': 'Se ti serve qualcuno per il tuo progetto, o vuoi solo parlare di Linux, scrivimi.',
   'contact.word': 'CIAO'
 };

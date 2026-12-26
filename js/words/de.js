@@ -253,6 +253,6 @@ PREFS.words.de = {
   'den.text': 'Es gibt immer noch eine Sache einzustellen.',
   'contact.scene': 'Die Cala Cantalar mit leuchtendem Leuchtturm. Sebastian winkt von großen roten Buchstaben.',
   'contact.title': 'Reden wir',
-  'contact.lede': 'Wenn du jemanden für dein Backend brauchst oder einfach über Linux reden willst, schreib mir.',
+  'contact.lede': 'Wenn du jemanden für dein Projekt brauchst oder einfach über Linux reden willst, schreib mir.',
   'contact.word': 'HALLO'
 };
