@@ -34,7 +34,7 @@ PREFS.words.ca = {
   'mode.tech': 'Sé de tecnologia',
   'mode.easy': 'Més senzill',
   'set.motion': 'Animacions',
-  'hero.lede': 'En el treball esbrine per què ha fallat alguna cosa en producció. A casa em faig les ferramentes que em falten. Ací en tens unes quantes.',
+  'hero.lede': 'En el treball esbrine per què ha fallat alguna cosa en producció. A casa faig les ferramentes que em falten. Ací en tens unes quantes.',
   'hero.projects': 'Veure els projectes',
   'say.0': 'Hola, soc Sebastian. Si el món tech no és el teu, tria «Més senzill» en els ajustos i t\'ho conte amb altres paraules.',
   'say.0.s': 'Hola, soc Sebastian. Més avall tens la meua experiència i els meus projectes.',

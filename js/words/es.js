@@ -34,7 +34,7 @@ PREFS.words.es = {
   'mode.tech': 'Sé de tecnología',
   'mode.easy': 'Más sencillo',
   'set.motion': 'Animaciones',
-  'hero.lede': 'En el trabajo averiguo por qué ha fallado algo en producción. En casa me hago las herramientas que me faltan. Aquí tienes unas cuantas.',
+  'hero.lede': 'En el trabajo averiguo por qué ha fallado algo en producción. En casa hago las herramientas que me faltan. Aquí tienes unas cuantas.',
   'hero.projects': 'Ver los proyectos',
   'say.0': 'Hola, soy Sebastian. Si el mundo tech no es lo tuyo, elige «Más sencillo» en los ajustes y te lo cuento con otras palabras.',
   'say.0.s': 'Hola, soy Sebastian. Más abajo tienes mi experiencia y mis proyectos.',
