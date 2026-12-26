@@ -193,7 +193,7 @@ PREFS.words.de = {
   'dots.scene': 'Ein Zimmer mit einem riesigen Bildschirm. Ein Installer verknüpft fünf Konfigurationen und die Fenster ordnen sich an.',
   'dots.role': 'Der Desktop, den ich jeden Tag nutze',
   'dots.lede': 'Könnte ich meinen Computer von null aufbauen?',
-  'dots.text': 'Ja, mit einem Befehl. Arch Linux und Hyprland sind als Code geschrieben, und zweimal ausführen macht nichts kaputt.',
+  'dots.text': 'Ja, mit einem Befehl. Arch Linux und Hyprland sind als Code geschrieben, und zweimaliges Ausführen macht nichts kaputt.',
   'dots.n0': 'Installation',
   'dots.n1': 'Links',
   'dots.n2': 'Desktop',
