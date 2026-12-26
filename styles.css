@@ -307,7 +307,8 @@ html:not(.js) .hero h1 span + span { font-size: 0.45em; margin-top: 0.5em; }
 /* A caption with a thin leader line down to him. */
 .bubble {
   position: absolute;
-  max-width: 14rem;
+  width: max-content;
+  max-width: 17rem;
   padding: 0.7rem 0.95rem;
   border: 1px solid var(--rule);
   background: var(--panel);
@@ -323,7 +324,7 @@ html:not(.js) .hero h1 span + span { font-size: 0.45em; margin-top: 0.5em; }
   height: 14px;
   background: var(--soft);
 }
-.bubble.flipped { max-width: 12rem; }
+.bubble.flipped { max-width: min(18rem, calc(100% - 24px)); }
 .bubble.flipped::after { left: auto; right: 22px; }
 
 /* ---------- projects ---------- */

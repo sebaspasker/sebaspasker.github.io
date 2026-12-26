@@ -219,7 +219,7 @@
     bubble.style.left = room ? `${x - 18}px` : 'auto';
     bubble.style.right = room ? 'auto' : '12px';
     bubble.style.bottom = `${(hero.vh - hero.actor.y + (room ? 63 : top)) * hero.scale}px`;
-    hush = setTimeout(() => (bubble.hidden = true), 9000);
+    hush = setTimeout(() => (bubble.hidden = true), 14000);
   }
 
   /* ---------- navigation ---------- */

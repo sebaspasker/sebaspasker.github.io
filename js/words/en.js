@@ -1,7 +1,8 @@
 /* The rest of the English text lives in index.html. */
 PREFS.words.en = {
   'count': '{name}, {n} of {m}',
-  'say.0': 'Hi, I\'m Sebastian. My experience and projects are further down.',
+  'say.0': 'Hi, I\'m Sebastian. Not into tech? Pick "Keep it simple" in the settings and I\'ll put it in other words.',
+  'say.0.s': 'Hi, I\'m Sebastian. My experience and projects are further down.',
   'say.1': 'That\'s me, in pixel art. My email is at the bottom of the page.',
   'gloria.0.s': 'Two public services say how big the waves will be and what the weather will be like.',
   'gloria.1.s': 'Every night the computer downloads those numbers on its own and tidies them up.',
