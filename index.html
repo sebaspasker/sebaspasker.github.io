@@ -3,397 +3,453 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sebastian Pasker — Backend, Linux and WebGIS</title>
-  <meta name="description" content="Linux and backend specialist. Python services, Linux automation and WebGIS for marine and weather data.">
+  <title>Sebastian Pasker, Backend Engineering and Linux Specialist</title>
+  <meta name="description" content="Backend engineer from Alicante. Seven projects you can take apart: live marine data, network security, distributed systems and Linux automation.">
   <link rel="canonical" href="https://sebaspasker.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sebaspasker.github.io/">
-  <meta property="og:title" content="Sebastian Pasker — Backend, Linux and WebGIS">
-  <meta property="og:description" content="Linux and backend specialist. Python services, Linux automation and WebGIS for marine and weather data.">
+  <meta property="og:title" content="Sebastian Pasker, Backend Engineering and Linux Specialist">
+  <meta property="og:description" content="Backend engineer from Alicante. Seven projects you can take apart: live marine data, network security, distributed systems and Linux automation.">
   <meta property="og:image" content="https://sebaspasker.github.io/imgs/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Sebastian Pasker — Backend, Linux and WebGIS">
-  <meta name="twitter:description" content="Linux and backend specialist. Python services, Linux automation and WebGIS for marine and weather data.">
-  <meta name="twitter:image" content="https://sebaspasker.github.io/imgs/og.png">
-  <meta name="theme-color" content="#f8fafb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#20242f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#110e0e">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20260914">
+  <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261231">
+  <script src="js/prefs.js?v=20261231"></script>
   <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Sebastian Pasker",
-      "url": "https://sebaspasker.github.io/",
-      "image": "https://sebaspasker.github.io/imgs/og.png",
-      "sameAs": [
-        "https://github.com/sebaspasker",
-        "https://www.linkedin.com/in/sebaspasker/"
-      ],
-      "email": "sebaspasker@gmail.com",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Alicante"
-      }
-    }
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Sebastian Pasker",
+    "url": "https://sebaspasker.github.io/",
+    "image": "https://sebaspasker.github.io/imgs/og.png",
+    "jobTitle": "Backend Engineering and Linux Specialist",
+    "email": "mailto:sebaspasker@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Alicante", "addressCountry": "ES" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universidad de Alicante" },
+    "sameAs": ["https://github.com/sebaspasker", "https://www.linkedin.com/in/sebaspasker/"]
+  }
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Skip to content</a>
-  <script>
-    (() => {
-      try {
-        const saved = localStorage.getItem('pref-theme');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        if (dark) document.body.classList.add('dark');
-      } catch (_) {}
-    })();
-  </script>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
-  <header class="topbar">
-    <a class="topbar-brand" href="#top">Sebastian Pasker</a>
-    <nav class="topnav" id="primary-nav" aria-label="Primary navigation" data-i18n-aria-label="aria.primaryNav">
-      <ul>
-        <li><a href="#work" data-i18n="nav.work">Work</a></li>
-        <li><a href="#about" data-i18n="nav.about">About</a></li>
-        <li><a href="#toolkit" data-i18n="nav.toolkit">Toolkit</a></li>
-        <li><a href="#beyond" data-i18n="nav.beyond">Hobbies</a></li>
-        <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
-      </ul>
+  <header class="bar">
+    <a class="brand" href="#top" aria-label="Sebastian Pasker"><b>sebasp</b><span>@cachyos</span> <i>~</i></a>
+    <nav id="nav" aria-label="Main" data-i18n-label="nav.label">
+      <canvas class="walker" width="88" height="118" aria-hidden="true"></canvas>
+      <a href="#about" data-i18n="nav.about">About me</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#toolkit" data-i18n="nav.toolkit">Toolkit</a>
+      <a href="#hobbies" data-i18n="nav.hobbies">Hobbies</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
     </nav>
-    <div class="topbar-actions">
-      <button id="language-toggle" class="pill" type="button" aria-label="Cambiar a español" title="Cambiar a español">EN</button>
-      <button id="theme-toggle" class="pill" type="button" aria-pressed="false" aria-label="Switch to dark theme" data-i18n-aria-label="aria.themeToDark">
-        <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2.5v2.2"></path>
-          <path d="M12 19.3v2.2"></path>
-          <path d="M4.7 4.7l1.6 1.6"></path>
-          <path d="M17.7 17.7l1.6 1.6"></path>
-          <path d="M2.5 12h2.2"></path>
-          <path d="M19.3 12h2.2"></path>
-          <path d="M4.7 19.3l1.6-1.6"></path>
-          <path d="M17.7 6.3l1.6-1.6"></path>
-        </svg>
-        <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
-          <path d="M20.3 14.6A7.8 7.8 0 0 1 9.4 3.7 8.2 8.2 0 1 0 20.3 14.6Z"></path>
-        </svg>
-      </button>
-      <button id="menu-toggle" class="pill menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu" data-i18n-aria-label="aria.openMenu">
-        <svg class="icon icon-menu" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
-          <path d="M4 7h16"></path>
-          <path d="M4 12h16"></path>
-          <path d="M4 17h16"></path>
-        </svg>
-        <svg class="icon icon-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
-          <path d="M6 6l12 12"></path>
-          <path d="M18 6L6 18"></path>
-        </svg>
-      </button>
+    <div class="controls">
+      <a class="control quick-mail" href="mailto:sebaspasker@gmail.com" aria-label="Email me" data-i18n-label="email"><svg viewBox="0 0 12 12" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h12v1h-1v1h-1v1H9v1H8v1H4V6H3V5H2V4H1V3H0zM0 5h1v1h1v1h1v1h6V7h1V6h1V5h1v6H0z"/></svg></a>
+      <button class="control" type="button" popovertarget="settings" aria-label="Settings" data-i18n-label="set.title"><svg viewBox="0 0 12 12" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v2h1v1h1V2h1v1h1v1h-1v1h2v2h-2v1h1v1h-1v1H9V9H8v1H7v2H5v-2H4V9H3v1H2V9H1V8h1V7H0V5h2V4H1V3h1V2h1v1h1V2h1zM5 4v1H4v2h1v1h2V7h1V5H7V4z"/></svg></button>
+      <button class="control menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu" data-i18n-label="menu"><svg viewBox="0 0 12 12" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h12v2H0zM0 5h12v2H0zM0 9h12v2H0z"/></svg></button>
     </div>
   </header>
 
-  <main id="main-content" tabindex="-1">
-    <section id="top" class="hero">
-      <div class="hero-chart" aria-hidden="true">
-        <svg viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M108 326c28-126 149-211 299-224 138-12 282 38 344 134 70 109 33 238-71 314-112 82-292 83-421 24-117-53-177-143-151-248Z"></path>
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M168 324c21-94 119-157 236-169 114-12 233 26 287 100 58 79 32 180-53 239-90 62-231 66-337 21-96-41-153-116-133-191Z"></path>
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M222 326c18-68 90-114 179-124 88-9 180 17 222 71 46 58 27 132-40 177-70 47-180 52-263 18-74-30-114-87-98-142Z"></path>
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M280 324c14-45 64-76 126-82 64-7 128 11 159 47 34 40 20 92-29 122-51 32-130 37-189 14-52-20-78-61-67-101Z"></path>
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M336 323c10-27 40-47 78-51 41-5 82 6 103 28 22 24 14 56-18 75-34 20-85 23-122 10-32-12-48-36-41-62Z"></path>
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M388 319c6-12 21-22 41-25 23-3 47 3 59 14 14 13 9 31-10 41-20 12-50 14-72 7-18-6-25-22-18-37Z"></path>
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M53 242c48-120 159-196 302-223 132-25 295 3 401 78 116 82 160 205 107 316"></path>
-          <path fill="none" stroke="currentColor" stroke-width="1" d="M804 548c-91 64-221 86-354 63-122-21-233-80-301-160"></path>
-        </svg>
+  <div id="settings" popover aria-label="Settings" data-i18n-label="set.title" role="dialog">
+    <fieldset>
+      <legend data-i18n="set.theme">Theme</legend>
+      <p data-i18n="set.dark">Dark</p>
+      <div class="swatches"><label class="swatch" data-swatch="dragon"><input type="radio" name="theme" value="dragon"><span data-i18n="theme.dragon">Dragon night</span></label><label class="swatch" data-swatch="noche"><input type="radio" name="theme" value="noche"><span data-i18n="theme.noche">Blue night</span></label><label class="swatch" data-swatch="neon"><input type="radio" name="theme" value="neon"><span data-i18n="theme.neon">Neon</span></label></div>
+      <p data-i18n="set.light">Light</p>
+      <div class="swatches"><label class="swatch" data-swatch="papel"><input type="radio" name="theme" value="papel"><span data-i18n="theme.papel">Rice paper</span></label><label class="swatch" data-swatch="dia"><input type="radio" name="theme" value="dia"><span data-i18n="theme.dia">Cove at noon</span></label><label class="swatch" data-swatch="arena"><input type="radio" name="theme" value="arena"><span data-i18n="theme.arena">Golden sand</span></label></div>
+    </fieldset>
+    <fieldset class="mode">
+      <legend data-i18n="set.mode">Explanations</legend>
+      <div class="pick"><label><input type="radio" name="mode" value="tech" checked><span data-i18n="mode.tech">I know about tech</span></label><label><input type="radio" name="mode" value="easy"><span data-i18n="mode.easy">Keep it simple</span></label></div>
+    </fieldset>
+    <label class="row"><span data-i18n="set.lang">Language</span>
+      <select id="lang"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="ca" lang="ca">Valencià</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="it" lang="it">Italiano</option><option value="pt" lang="pt">Português</option><option value="nl" lang="nl">Nederlands</option></select></label>
+    <label class="row"><span data-i18n="set.motion">Animations</span> <input type="checkbox" id="motion" checked></label>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top">
+      <h1><span>Sebastian Pasker</span> <span>Backend Engineering and Linux Specialist</span></h1>
+      <div class="scene scene-hero"><canvas data-scene="hero" aria-hidden="true"></canvas><p class="bubble" aria-hidden="true" hidden></p></div>
+      <div class="ground">
+        <div class="wrap hero-copy">
+          <p class="lede" data-i18n="hero.lede">At work I find out why something broke in production. At home I build the tools I'm missing. Here are a few of them.</p>
+          <div class="actions">
+            <a class="button" href="mailto:sebaspasker@gmail.com" data-i18n="email">Email me</a>
+            <a class="button quiet" href="#projects" data-i18n="hero.projects">See the projects</a>
+          </div>
+        </div>
       </div>
-      <p class="hero-kicker" data-i18n="hero.kicker">Backend · Linux · Geospatial</p>
-      <h1 class="hero-title" data-i18n="hero.title">I build backends that survive contact with the real world.</h1>
-      <p class="hero-lede" data-i18n="hero.lede">Linux and backend specialist. I write Python services, automate my Linux environment, and turn marine and weather data into maps you can act on.</p>
-      <div class="hero-actions">
-        <a class="btn-primary" href="mailto:sebaspasker@gmail.com" data-i18n="hero.ctaPrimary">Get in touch</a>
-        <a class="btn-ghost" href="https://github.com/sebaspasker" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaSecondary">See the code</a>
-      </div>
-      <dl class="hero-meta">
+    </section>
+
+    <section class="about" id="about" data-nav data-ground="about">
+      <div class="scene"><canvas data-scene="about" role="img" aria-label="Pixel art room with a window over Cala Cantalar. Sebastian types at a desk with three screens." data-i18n-label="about.scene"></canvas></div>
+      <div class="ground"><div class="wrap about-grid">
         <div>
-          <dt data-i18n="hero.meta.locationLabel">Based in</dt>
-          <dd data-i18n="hero.meta.locationValue">Alicante, Spain</dd>
+          <h2 data-i18n="about.title">About me</h2>
+          <p class="lede" data-i18n="about.lede">I'm from Alicante, and I've worked with Linux servers, databases and APIs since 2021.</p>
+          <p data-i18n="about.text">What I enjoy most is the investigation: reproducing a strange failure until it makes sense, and writing it down so nobody has to look for it twice.</p>
+          <dl class="facts">
+            <div><dt data-i18n="about.degree">Degree</dt><dd data-i18n="about.degreeText">Computer Engineering, University of Alicante, 2018 to 2025</dd></div>
+            <div><dt data-i18n="about.contests">Competitions</dt><dd>Google Kick Start, Google Hash Code, Ada Byron, Cienciathon</dd></div>
+            <div><dt data-i18n="about.languages">Languages</dt><dd data-i18n="about.languagesText">Spanish and Valencian, English (B2 Cambridge), basic Dutch</dd></div>
+          </dl>
+        </div>
+        <ol class="jobs">
+          <li>
+            <img src="imgs/logos/facephi.png" width="56" height="56" alt="">
+            <p class="when" data-i18n="job.0.when">Feb 2026 to now</p>
+            <h3>Facephi</h3>
+            <p class="post" data-i18n="job.0.post">Backend support, level 2</p>
+            <p data-i18n="job.0.text">Biometric identity verification. I trace incidents through logs, SQL and API calls, and help clients finish their integrations.</p>
+          </li>
+          <li>
+            <img src="imgs/logos/nttdata.svg" width="56" height="56" alt="">
+            <p class="when" data-i18n="job.1.when">May to Oct 2024</p>
+            <h3>NTT Data</h3>
+            <p class="post" data-i18n="job.1.post">Technical support and backend</p>
+            <p data-i18n="job.1.text">A platform for the energy sector. I scripted the routine operations and took part in releases with Azure DevOps.</p>
+          </li>
+          <li>
+            <img src="imgs/logos/deepfish.png" width="56" height="56" alt="">
+            <p class="when" data-i18n="job.2.when">Feb 2022 to Dec 2023</p>
+            <h3>Deepfish2</h3>
+            <p class="post" data-i18n="job.2.post">Data, infrastructure and backend</p>
+            <p data-i18n="job.2.text">I deployed the project's web map with Docker and kept it running with live vessel data.</p>
+          </li>
+          <li>
+            <img src="imgs/logos/tech4diet.png" width="56" height="56" alt="">
+            <p class="when" data-i18n="job.3.when">Feb to Jun 2021</p>
+            <h3>Tech4Diet</h3>
+            <p class="post" data-i18n="job.3.post">Systems technician</p>
+            <p data-i18n="job.3.text">Server administration, encrypted automatic backups and basic hardening.</p>
+          </li>
+        </ol>
+      </div></div>
+    </section>
+
+    <section class="projects" id="projects" data-nav>
+      <div class="wrap intro">
+        <h2 data-i18n="projects.title">My projects</h2>
+        <div>
+          <p data-i18n="projects.lead">Seven projects. Gloria2, Deepfish2, ROL Game and BJJ Guide are written by hand, line by line. Choose a step in any diagram and I'll walk over to run it.</p>
+          <fieldset class="mode">
+            <legend data-i18n="mode.ask">How should I explain things?</legend>
+            <div class="pick"><label><input type="radio" name="mode-intro" value="tech" checked><span data-i18n="mode.tech">I know about tech</span></label><label><input type="radio" name="mode-intro" value="easy"><span data-i18n="mode.easy">Keep it simple</span></label></div>
+          </fieldset>
+        </div>
+      </div>
+
+      <article class="project" data-ground="gloria" id="gloria">
+        <div class="scene"><canvas data-scene="work.gloria" role="img" aria-label="A harbour at night. A satellite sends data to a dish, a machine processes it, and three fish farms take the colour of their risk." data-i18n-label="gloria.scene"></canvas></div>
+        <div class="ground"><div class="wrap">
+          <div class="project-head">
+            <div>
+              <h3>Gloria2</h3>
+              <p class="role" data-i18n="gloria.role">Final degree project, University of Alicante</p>
+            </div>
+            <div>
+              <p class="lede" data-i18n="gloria.lede">Which fish farms are at risk today?</p>
+              <p data-i18n="gloria.text">Farmed fish escape when the sea gets rough. This map shows the danger at the farms along the Mediterranean coast.</p>
+            </div>
+          </div>
+          <ol class="flow">
+            <li><button type="button"><svg data-icon="wave" aria-hidden="true"></svg><b data-i18n="gloria.n0">Forecast</b></button><span class="wire"><i data-i18n="gloria.e0">wave grid</i></span><p data-i18n="gloria.0">Copernicus Marine publishes wave height and direction, hour by hour, on a 4.2 km grid. OpenWeather adds wind, pressure and visibility.</p></li>
+            <li><button type="button"><svg data-icon="clock" aria-hidden="true"></svg><b data-i18n="gloria.n1">Nightly job</b></button><span class="wire"><i data-i18n="gloria.e1">points at sea</i></span><p data-i18n="gloria.1">Cron runs a Bash pipeline. xarray flattens the NetCDF cube, drops the cells on land and writes GeoJSON split by date.</p></li>
+            <li><button type="button"><svg data-icon="target" aria-hidden="true"></svg><b data-i18n="gloria.n2">Matching</b></button><span class="wire"><i data-i18n="gloria.e2">height per farm</i></span><p data-i18n="gloria.2">Each farm polygon is reduced to its centre and paired with the nearest grid point that has data.</p></li>
+            <li><button type="button"><svg data-icon="map" aria-hidden="true"></svg><b data-i18n="gloria.n3">Map</b></button><p data-i18n="gloria.3">Express serves the page and Mapbox interpolates the colour from 0 to 3 metres. Picking another date recalculates it.</p></li>
+          </ol>
+          <div class="wave">
+            <label for="wave" data-i18n="gloria.wave">Move the sea yourself</label>
+            <input id="wave" type="range" min="0" max="3" step="0.1" value="1.2">
+            <output for="wave">1.2 m</output>
+          </div>
+          <div class="project-foot">
+            <div class="why"><h4 data-i18n="why">The interesting part</h4><p data-i18n="gloria.why">Raw ocean model data ends up as one colour per farm, up to a week ahead. It uses only public sources and updates every night without anyone touching it.</p></div>
+            <ul class="stack"><li>Node.js</li><li>Python</li><li>xarray</li><li>Mapbox GL JS</li><li>cron</li></ul>
+            <div class="actions"><a class="button" href="https://github.com/sebaspasker/webGIS-gloria" data-i18n="code">Code on GitHub</a><button class="button quiet" type="button" data-gallery="gloria" data-i18n="shots">Real screenshots</button></div>
+          </div>
+        </div></div>
+      </article>
+
+      <div class="scene run"><canvas data-scene="road" data-from="gloria" data-to="deepfish" data-name="DEEPFISH2" aria-hidden="true"></canvas></div>
+
+      <article class="project" data-ground="deepfish" id="deepfish">
+        <div class="scene"><canvas data-scene="work.deepfish" role="img" aria-label="A fishing port at sunset. A trawler sends its position, trays of fish are weighed and a map draws the routes." data-i18n-label="deepfish.scene"></canvas></div>
+        <div class="ground"><div class="wrap">
+          <div class="project-head">
+            <div>
+              <h3>Deepfish2</h3>
+              <p class="role" data-i18n="deepfish.role">Research project, Alicante Science Park</p>
+            </div>
+            <div>
+              <p class="lede" data-i18n="deepfish.lede">Where did this fish come from?</p>
+              <p data-i18n="deepfish.text">A map for marine biologists. It follows a catch from the market back to the water it came from. The data is private, the code is open.</p>
+            </div>
+          </div>
+          <ol class="flow">
+            <li><button type="button"><svg data-icon="boat" aria-hidden="true"></svg><b data-i18n="deepfish.n0">Boats</b></button><span class="wire"><i data-i18n="deepfish.e0">positions</i></span><p data-i18n="deepfish.0">Each vessel broadcasts its position over AIS, tagged with its MMSI identifier.</p></li>
+            <li><button type="button"><svg data-icon="fish" aria-hidden="true"></svg><b data-i18n="deepfish.n1">Fish market</b></button><span class="wire"><i data-i18n="deepfish.e1">trays</i></span><p data-i18n="deepfish.1">OpenCV and pyzbar read the QR code in the photo of every tray. If that fails, they retry with adaptive thresholds.</p></li>
+            <li><button type="button"><svg data-icon="link" aria-hidden="true"></svg><b data-i18n="deepfish.n2">Join</b></button><span class="wire"><i data-i18n="deepfish.e2">trips</i></span><p data-i18n="deepfish.2">Django links vessel, positions and trays when the registration matches and the timestamp falls inside the trip.</p></li>
+            <li><button type="button"><svg data-icon="route" aria-hidden="true"></svg><b data-i18n="deepfish.n3">Routes</b></button><p data-i18n="deepfish.3">Positions become GeoJSON lines, cut when two of them are over an hour apart. Filters by vessel, date and species.</p></li>
+          </ol>
+          <div class="project-foot">
+            <div class="why"><h4 data-i18n="why">The interesting part</h4><p data-i18n="deepfish.why">Boat tracking and fish market records live apart. Joined, they take a biologist from one tray of fish to the route of the boat that caught it.</p></div>
+            <ul class="stack"><li>Python</li><li>Django</li><li>OpenCV</li><li>Mapbox GL JS</li><li>pytest</li></ul>
+            <div class="actions"><a class="button" href="https://github.com/sebaspasker/webGIS-deepfish" data-i18n="code">Code on GitHub</a><button class="button quiet" type="button" data-gallery="deepfish" data-i18n="shots">Real screenshots</button></div>
+          </div>
+        </div></div>
+      </article>
+
+      <div class="scene run"><canvas data-scene="road" data-from="deepfish" data-to="pulso" data-name="PULSO" aria-hidden="true"></canvas></div>
+
+      <article class="project" data-ground="pulso" id="pulso">
+        <div class="scene"><canvas data-scene="work.pulso" role="img" aria-label="A control room. Cables bring readings from two computers, a cabinet checks them and a big radar shows every connection." data-i18n-label="pulso.scene"></canvas></div>
+        <div class="ground"><div class="wrap">
+          <div class="project-head">
+            <div>
+              <h3>Pulso</h3>
+              <p class="role" data-i18n="pulso.role">Network and security panel for my own computers</p>
+            </div>
+            <div>
+              <p class="lede" data-i18n="pulso.lede">Who is my computer talking to?</p>
+              <p data-i18n="pulso.text">It shows every connection of my Linux laptop and my Mac on one map, and warns me when something looks wrong.</p>
+            </div>
+          </div>
+          <ol class="flow">
+            <li><button type="button"><svg data-icon="cable" aria-hidden="true"></svg><b data-i18n="pulso.n0">Readings</b></button><span class="wire"><i data-i18n="pulso.e0">connections</i></span><p data-i18n="pulso.0">A Go service samples sockets, counters and firewall logs every two seconds. The Mac sends the same report over SSH.</p></li>
+            <li><button type="button"><svg data-icon="lens" aria-hidden="true"></svg><b data-i18n="pulso.n1">Checks</b></button><span class="wire"><i data-i18n="pulso.e1">findings</i></span><p data-i18n="pulso.1">Addresses are matched against Spamhaus and Emerging Threats lists, and installed versions against known CVEs, ordered by severity.</p></li>
+            <li><button type="button"><svg data-icon="radar" aria-hidden="true"></svg><b data-i18n="pulso.n2">Live map</b></button><span class="wire"><i data-i18n="pulso.e2">warnings</i></span><p data-i18n="pulso.2">Plain JavaScript embedded in the binary. Each line moves at the measured rate of its link.</p></li>
+            <li><button type="button"><svg data-icon="bell" aria-hidden="true"></svg><b data-i18n="pulso.n3">Alarm</b></button><p data-i18n="pulso.3">Desktop alerts only for problems that last. An optional nftables or pf rule drops traffic to listed addresses.</p></li>
+          </ol>
+          <div class="project-foot">
+            <div class="why"><h4 data-i18n="why">The interesting part</h4><p data-i18n="pulso.why">One Go program watches two operating systems, with no cloud in between. Every address is checked at home and stays there.</p></div>
+            <ul class="stack"><li>Go</li><li>JavaScript</li><li>nftables</li><li>SSH</li><li>systemd</li></ul>
+            <div class="actions"><p class="soon" data-i18n="soon">GitHub, coming soon</p></div>
+          </div>
+        </div></div>
+      </article>
+
+      <div class="scene run"><canvas data-scene="road" data-from="pulso" data-to="rol" data-name="ROL GAME" aria-hidden="true"></canvas></div>
+
+      <article class="project" data-ground="rol" id="rol">
+        <div class="scene"><canvas data-scene="work.rol" role="img" aria-label="A dungeon. A vault door, an engine with a board split into four climates, a pipe carrying messages and a weather tower." data-i18n-label="rol.scene"></canvas></div>
+        <div class="ground"><div class="wrap">
+          <div class="project-head">
+            <div>
+              <h3>ROL Game</h3>
+              <p class="role" data-i18n="rol.role">Distributed systems, University of Alicante</p>
+            </div>
+            <div>
+              <p class="lede" data-i18n="rol.lede">Can a game survive in separate pieces?</p>
+              <p data-i18n="rol.text">Several people play on the same board, but every part of the game is its own program and they only talk over the network.</p>
+            </div>
+          </div>
+          <ol class="flow">
+            <li><button type="button"><svg data-icon="door" aria-hidden="true"></svg><b data-i18n="rol.n0">Registry</b></button><span class="wire"><i data-i18n="rol.e0">accounts</i></span><p data-i18n="rol.0">Players sign up through an Express API over HTTPS. Accounts are stored in SQLite.</p></li>
+            <li><button type="button"><svg data-icon="board" aria-hidden="true"></svg><b data-i18n="rol.n1">Engine</b></button><span class="wire"><i data-i18n="rol.e1">moves</i></span><p data-i18n="rol.1">About ten threads share one 20 by 20 board: moves, NPCs, saving and the winner. State goes to disk, so a match survives a restart.</p></li>
+            <li><button type="button"><svg data-icon="mail" aria-hidden="true"></svg><b data-i18n="rol.n2">Messages</b></button><span class="wire back"><i data-i18n="rol.e2">climate</i></span><p data-i18n="rol.2">Players and engine exchange RSA keys. From then on every move travels encrypted on Kafka topics.</p></li>
+            <li><button type="button"><svg data-icon="cloud" aria-hidden="true"></svg><b data-i18n="rol.n3">Weather</b></button><p data-i18n="rol.3">Each quarter of the board takes the temperature of a real city from OpenWeather and tests it against your resistance.</p></li>
+          </ol>
+          <div class="project-foot">
+            <div class="why"><h4 data-i18n="why">The interesting part</h4><p data-i18n="rol.why">It's a small version of how large online services work: independent processes, a message queue in the middle and encryption between them.</p></div>
+            <ul class="stack"><li>Python</li><li>Kafka</li><li>Node.js</li><li>SQLite</li><li>TLS</li></ul>
+            <div class="actions"><a class="button" href="https://github.com/sebaspasker/proyecto_SD" data-i18n="code">Code on GitHub</a><button class="button quiet" type="button" data-gallery="rol" data-i18n="shots">Real screenshots</button></div>
+          </div>
+        </div></div>
+      </article>
+
+      <div class="scene run"><canvas data-scene="road" data-from="rol" data-to="guide" data-name="BJJ GUIDE" aria-hidden="true"></canvas></div>
+
+      <article class="project" data-ground="guide" id="guide">
+        <div class="scene"><canvas data-scene="work.guide" role="img" aria-label="A workshop. A video goes through a subtitle machine, a cleaner and a loom, and comes out as documents." data-i18n-label="guide.scene"></canvas></div>
+        <div class="ground"><div class="wrap">
+          <div class="project-head">
+            <div>
+              <h3>BJJ Guide</h3>
+              <p class="role" data-i18n="guide.role">Open source tool for jiu-jitsu courses</p>
+            </div>
+            <div>
+              <p class="lede" data-i18n="guide.lede">Hours of video. Who takes notes?</p>
+              <p data-i18n="guide.text">Instructional courses are long and the details get lost. One command turns a folder of videos into written guides and diagrams.</p>
+            </div>
+          </div>
+          <ol class="flow">
+            <li><button type="button"><svg data-icon="caption" aria-hidden="true"></svg><b data-i18n="guide.n0">Subtitles</b></button><span class="wire"><i data-i18n="guide.e0">speech</i></span><p data-i18n="guide.0">gen-subs transcribes four videos at a time with xargs. It skips the finished ones and reports failures.</p></li>
+            <li><button type="button"><svg data-icon="broom" aria-hidden="true"></svg><b data-i18n="guide.n1">Cleaning</b></button><span class="wire"><i data-i18n="guide.e1">plain text</i></span><p data-i18n="guide.1">Bash strips counters and timestamps, then splits anything over 128,000 characters so the model can read it.</p></li>
+            <li><button type="button"><svg data-icon="pen" aria-hidden="true"></svg><b data-i18n="guide.n2">Writing</b></button><span class="wire"><i data-i18n="guide.e2">chapters</i></span><p data-i18n="guide.2">My own Fabric patterns turn each transcript into an explanation and join the chapters of the course.</p></li>
+            <li><button type="button"><svg data-icon="book" aria-hidden="true"></svg><b data-i18n="guide.n3">Guide</b></button><p data-i18n="guide.3">Output in Markdown, HTML and Mermaid diagrams exported to PDF.</p></li>
+          </ol>
+          <div class="project-foot">
+            <div class="why"><h4 data-i18n="why">The interesting part</h4><p data-i18n="guide.why">I train jiu-jitsu, so I'm its first user. Hours of video become something I can search before class, and one bad file never stops the rest.</p></div>
+            <ul class="stack"><li>Bash</li><li>Fabric</li><li>LLM</li><li>Mermaid</li></ul>
+            <div class="actions"><a class="button" href="https://github.com/sebaspasker/bjj_instructional_scripting" data-i18n="code">Code on GitHub</a><button class="button quiet" type="button" data-gallery="guide" data-i18n="diagram">Original diagram</button></div>
+          </div>
+        </div></div>
+      </article>
+
+      <div class="scene run"><canvas data-scene="road" data-from="guide" data-to="auto" data-name="AUTOMATE" aria-hidden="true"></canvas></div>
+
+      <article class="project" data-ground="auto" id="auto">
+        <div class="scene"><canvas data-scene="work.auto" role="img" aria-label="A small newsroom at dawn. A timer starts a row of machines that collect news and print a summary on four screens." data-i18n-label="auto.scene"></canvas></div>
+        <div class="ground"><div class="wrap">
+          <div class="project-head">
+            <div>
+              <h3>Automate</h3>
+              <p class="role" data-i18n="auto.role">My morning briefing, in the terminal</p>
+            </div>
+            <div>
+              <p class="lede" data-i18n="auto.lede">What did I miss while I was asleep?</p>
+              <p data-i18n="auto.text">Seven small programs check the news, the weather, job offers, bargains, popular repositories, system updates and the health of the laptop.</p>
+            </div>
+          </div>
+          <ol class="flow">
+            <li><button type="button"><svg data-icon="clock" aria-hidden="true"></svg><b data-i18n="auto.n0">Timer</b></button><span class="wire"><i data-i18n="auto.e0">8:00</i></span><p data-i18n="auto.0">A systemd timer starts them with a random delay of up to ten minutes, and catches up if the laptop was off.</p></li>
+            <li><button type="button"><svg data-icon="antenna" aria-hidden="true"></svg><b data-i18n="auto.n1">Collectors</b></button><span class="wire"><i data-i18n="auto.e1">raw data</i></span><p data-i18n="auto.1">One independent Python module per source, standard library only: RSS feeds, public APIs, pacman and system readings.</p></li>
+            <li><button type="button"><svg data-icon="sum" aria-hidden="true"></svg><b data-i18n="auto.n2">Summary</b></button><span class="wire"><i data-i18n="auto.e2">briefing</i></span><p data-i18n="auto.2">A small model behind a local router writes the summary. If it doesn't answer, the module falls back to plain text.</p></li>
+            <li><button type="button"><svg data-icon="screens" aria-hidden="true"></svg><b data-i18n="auto.n3">Dashboards</b></button><p data-i18n="auto.3">Every run is saved as dated JSON and opens from a launcher menu as a terminal dashboard.</p></li>
+          </ol>
+          <div class="project-foot">
+            <div class="why"><h4 data-i18n="why">The interesting part</h4><p data-i18n="auto.why">Seven things to check every morning fit in one menu. If one source fails the other six still arrive, and 96 tests look after it.</p></div>
+            <ul class="stack"><li>Python</li><li>systemd</li><li>Bash</li><li>LLM</li><li>pytest</li></ul>
+            <div class="actions"><p class="soon" data-i18n="private">Private for now</p></div>
+          </div>
+        </div></div>
+      </article>
+
+      <div class="scene run"><canvas data-scene="road" data-from="auto" data-to="dots" data-name="DOTFILES 2.0" aria-hidden="true"></canvas></div>
+
+      <article class="project" data-ground="dots" id="dots">
+        <div class="scene"><canvas data-scene="work.dots" role="img" aria-label="A room with a huge screen. An installer links five configurations and the desktop windows slide into place." data-i18n-label="dots.scene"></canvas></div>
+        <div class="ground"><div class="wrap">
+          <div class="project-head">
+            <div>
+              <h3>dotfiles 2.0</h3>
+              <p class="role" data-i18n="dots.role">The desktop I use every day</p>
+            </div>
+            <div>
+              <p class="lede" data-i18n="dots.lede">Could I rebuild my computer from scratch?</p>
+              <p data-i18n="dots.text">Yes, with one command. Arch Linux and Hyprland are written as code, and running it twice breaks nothing.</p>
+            </div>
+          </div>
+          <ol class="flow">
+            <li><button type="button"><svg data-icon="box" aria-hidden="true"></svg><b data-i18n="dots.n0">Install</b></button><span class="wire"><i data-i18n="dots.e0">configs</i></span><p data-i18n="dots.0">Strict Bash. It stops at the first error and checks what is already done before touching it.</p></li>
+            <li><button type="button"><svg data-icon="chain" aria-hidden="true"></svg><b data-i18n="dots.n1">Links</b></button><span class="wire"><i data-i18n="dots.e1">session</i></span><p data-i18n="dots.1">Each config is a symbolic link to the repository. Real files are saved as .bak first.</p></li>
+            <li><button type="button"><svg data-icon="window" aria-hidden="true"></svg><b data-i18n="dots.n2">Desktop</b></button><span class="wire"><i data-i18n="dots.e2">palette</i></span><p data-i18n="dots.2">Hyprland, driven by hyprctl and jq. Every monitor gets its own ten workspaces.</p></li>
+            <li><button type="button"><svg data-icon="drop" aria-hidden="true"></svg><b data-i18n="dots.n3">Colour</b></button><p data-i18n="dots.3">Wallust extracts a palette from the wallpaper and fills twelve templates, from the terminal to Vim.</p></li>
+          </ol>
+          <div class="project-foot">
+            <div class="why"><h4 data-i18n="why">The interesting part</h4><p data-i18n="dots.why">I treat my laptop like a server: everything is in Git, any change can be undone and the whole desktop can be rebuilt from text files.</p></div>
+            <ul class="stack"><li>Shell</li><li>Hyprland</li><li>Waybar</li><li>fish</li><li>Wallust</li></ul>
+            <div class="actions"><a class="button" href="https://github.com/sebaspasker/dotfiles2.0" data-i18n="code">Code on GitHub</a><button class="button quiet" type="button" data-gallery="dots" data-i18n="shots">Real screenshots</button></div>
+          </div>
+          <div class="day">
+            <div class="day-head"><h4 data-i18n="flow.title">How I work with it</h4><p data-i18n="flow.text">Keyboard, terminal and Vim. Windows tile themselves, a launcher opens what I need, and coding agents work in their own panes while the bar shows how much quota they have left.</p></div>
+            <div><h5 data-i18n="flow.alone">It does this alone</h5>
+              <ul>
+                <li><strong data-i18n="flow.a0">When I log in</strong><p data-i18n="flow.a0t">Downloads are sorted into folders by type, and a check confirms that every piece of the desktop is up.</p></li>
+                <li><strong data-i18n="flow.a1">When I leave</strong><p data-i18n="flow.a1t">The screen locks after five minutes. On battery, the laptop sleeps after ten.</p></li>
+                <li><strong data-i18n="flow.a2">When I come back</strong><p data-i18n="flow.a2t">It rebuilds the external screens and restarts the bar, because the adapter doesn't always wake up well.</p></li>
+              </ul>
+            </div>
+            <div><h5 data-i18n="flow.keys">I ask for this</h5>
+              <ul>
+                <li><span class="keys"><kbd>Alt</kbd> <kbd>Ctrl</kbd> <kbd>1 2 3</kbd></span><p data-i18n="flow.k0">Laptop, desk or gaming. The screens rearrange, and gaming stops the animated wallpaper to free the graphics chip.</p></li>
+                <li><span class="keys"><kbd>Super</kbd> <kbd>Space</kbd></span><p data-i18n="flow.k1">Next theme. Wallpaper, bar, terminal, editor and even the keyboard lights change together.</p><button type="button" class="try" id="next-theme" data-i18n="flow.try">Try it on this page</button></li>
+                <li><span class="keys"><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>V</kbd></span><p data-i18n="flow.k2">Clipboard history with search, images included.</p></li>
+                <li><span class="keys"><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>X / C</kbd></span><p data-i18n="flow.k3">Capture or record just one piece of the screen.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div></div>
+      </article>
+    </section>
+
+    <section class="toolkit" id="toolkit" data-nav data-ground="bench">
+      <div class="scene"><canvas data-scene="bench" role="img" aria-label="A workshop with five stations: code, data, servers, a crane that ships containers, and terminals for coding agents." data-i18n-label="bench.scene"></canvas></div>
+      <div class="ground"><div class="wrap">
+        <div class="project-head">
+          <h2 data-i18n="toolkit.title">Toolkit</h2>
+          <div>
+            <p class="lede" data-i18n="toolkit.lede">What I work with.</p>
+            <p data-i18n="toolkit.text">Pick a group and I'll go to its station.</p>
+          </div>
+        </div>
+        <ol class="tools">
+          <li><button type="button" data-i18n="tools.0">Languages</button><ul><li>Python</li><li>Bash</li><li>SQL</li><li>PowerShell</li><li>C++</li><li>Java</li><li>.NET</li></ul></li>
+          <li><button type="button" data-i18n="tools.1">Backend and data</button><ul><li>Django</li><li>Node.js</li><li>REST APIs</li><li>Kafka</li><li>MySQL</li><li>SQLite</li><li>Mapbox GL JS</li></ul></li>
+          <li><button type="button" data-i18n="tools.2">Linux and operations</button><ul><li>Debian</li><li>Ubuntu</li><li>Arch</li><li>RHEL</li><li>systemd</li><li>journalctl</li><li>cron</li><li>SSH</li><li>rsync</li><li>ufw</li><li>Windows Server</li></ul></li>
+          <li><button type="button" data-i18n="tools.3">Delivery</button><ul><li>Docker</li><li>Git</li><li>CI/CD</li><li>Azure DevOps</li><li>AWS</li><li>Postman</li><li>Selenium</li><li>Vim</li></ul></li>
+          <li><button type="button" data-i18n="tools.4">AI agents</button><ul><li>Claude Code</li><li>Codex</li><li>Hermes</li><li>Pi</li><li data-i18n="tools.multi">Multi-agent workflows</li><li>MCP</li><li data-i18n="tools.skills">Agent skills</li></ul></li>
+        </ol>
+      </div></div>
+    </section>
+
+    <section class="hobbies" id="hobbies" data-nav>
+      <div data-ground="mat">
+        <div class="scene"><canvas data-scene="mat" role="img" aria-label="A jiu-jitsu gym. Sebastian, in a white gi with a purple belt, spars with a training partner in blue." data-i18n-label="mat.scene"></canvas></div>
+        <div class="ground"><div class="wrap mat-grid">
+          <h2 data-i18n="hobbies.title">Hobbies</h2>
+          <div>
+            <p class="lede" data-i18n="mat.lede">Brazilian jiu-jitsu, purple belt.</p>
+            <p data-i18n="mat.text">You learn to think clearly in bad positions. Pick a technique and we'll show you.</p>
+          </div>
+          <div class="moves" role="group" aria-label="Techniques" data-i18n-label="mat.moves">
+            <button type="button" data-i18n="mat.0">Double leg</button>
+            <button type="button" data-i18n="mat.1">Triangle</button>
+            <button type="button" data-i18n="mat.2">Rear choke</button>
+          </div>
+        </div></div>
+      </div>
+      <div class="pair">
+        <div data-ground="trail"><div class="scene"><canvas data-scene="trail" role="img" aria-label="A mountain trail at dusk. Sebastian hikes with a backpack." data-i18n-label="trail.scene"></canvas></div><div class="ground"><div class="wrap"><h3 data-i18n="trail.title">Mountains</h3><p data-i18n="trail.text">Long routes, a backpack and no hurry.</p></div></div></div>
+        <div data-ground="den"><div class="scene"><canvas data-scene="den" role="img" aria-label="A bedroom at night. Sebastian codes by lamplight next to a small server." data-i18n-label="den.scene"></canvas></div><div class="ground"><div class="wrap"><h3 data-i18n="den.title">Linux, for fun</h3><p data-i18n="den.text">There is always one more thing to adjust.</p></div></div></div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" data-nav data-ground="contact">
+      <div class="scene scene-contact"><canvas data-scene="contact" role="img" aria-label="Cala Cantalar with its lighthouse turned on. Sebastian sits on top of large red letters and waves." data-i18n-label="contact.scene"></canvas></div>
+      <div class="ground"><div class="wrap contact-grid">
+        <div>
+          <h2 data-i18n="contact.title">Let's talk</h2>
+          <p class="lede" data-i18n="contact.lede">If you need someone for your backend, or you just want to talk about Linux, write to me.</p>
         </div>
         <div>
-          <dt data-i18n="hero.meta.focusLabel">Working on</dt>
-          <dd data-i18n="hero.meta.focusValue">Backends, Linux tooling, WebGIS</dd>
+          <a class="mail" href="mailto:sebaspasker@gmail.com">sebaspasker@gmail.com</a>
+          <ul class="links">
+            <li><a href="https://www.linkedin.com/in/sebaspasker/">LinkedIn</a></li>
+            <li><a href="https://github.com/sebaspasker">GitHub</a></li>
+          </ul>
         </div>
-        <div>
-          <dt data-i18n="hero.meta.statusLabel">Studies</dt>
-          <dd data-i18n="hero.meta.statusValue">Computer engineering, Universidad de Alicante</dd>
-        </div>
-      </dl>
-    </section>
-
-    <section id="work" class="section">
-      <h2 data-i18n="work.title">Selected work</h2>
-      <ol class="work-list">
-        <li class="work-row" data-project-index="0">
-          <div class="work-copy">
-            <h3 data-i18n="work.items.0.title">Gloria2</h3>
-            <p class="work-role" data-i18n="work.items.0.role">Final degree project · Universidad de Alicante</p>
-            <p class="work-desc" data-i18n="work.items.0.description">Dashboard that maps fish farm escape risk along the Mediterranean coast, scoring each farm from wave height and weather data pulled from Copernicus Marine (CMEMS) and OpenWeather.</p>
-            <ul class="work-stack">
-              <li>Node.js</li>
-              <li>Mapbox GL JS</li>
-              <li>CMEMS</li>
-              <li>OpenWeather</li>
-            </ul>
-            <a class="work-link" href="https://github.com/sebaspasker/webGIS-gloria" target="_blank" rel="noopener noreferrer" data-i18n="work.items.0.link">Repository</a>
-          </div>
-          <button type="button" class="work-shot" data-i18n-aria-label="aria.openGallery" aria-label="Open project screenshots" aria-haspopup="dialog">
-            <img class="project-image" src="imgs/gloria_01.webp" alt="Gloria2 monitoring map with live fish farm markers" data-i18n-alt="work.items.0.alt" width="1600" height="785" loading="lazy" decoding="async">
-            <span class="work-shot-count"></span>
-          </button>
-        </li>
-
-        <li class="work-row" data-project-index="1">
-          <div class="work-copy">
-            <h3 data-i18n="work.items.1.title">Deepfish2</h3>
-            <p class="work-role" data-i18n="work.items.1.role">WebGIS · Django</p>
-            <p class="work-desc" data-i18n="work.items.1.description">Django WebGIS that takes AIS vessel data and Deepfish2 field records and renders them on a shared map. The dataset itself stays private.</p>
-            <ul class="work-stack">
-              <li>Python</li>
-              <li>Django</li>
-              <li>Mapbox GL JS</li>
-              <li>AIS data</li>
-            </ul>
-            <a class="work-link" href="https://github.com/sebaspasker/webGIS-deepfish" target="_blank" rel="noopener noreferrer" data-i18n="work.items.1.link">Repository</a>
-          </div>
-          <button type="button" class="work-shot" data-i18n-aria-label="aria.openGallery" aria-label="Open project screenshots" aria-haspopup="dialog">
-            <img class="project-image" src="imgs/webgis_01.webp" alt="Deepfish2 research dashboard" data-i18n-alt="work.items.1.alt" width="1110" height="544" loading="lazy" decoding="async">
-            <span class="work-shot-count"></span>
-          </button>
-        </li>
-
-        <li class="work-row" data-project-index="2">
-          <div class="work-copy">
-            <h3 data-i18n="work.items.2.title">BJJ Guide Fabric</h3>
-            <p class="work-role" data-i18n="work.items.2.role">Shell pipeline · Video to study guide</p>
-            <p class="work-desc" data-i18n="work.items.2.description">Shell pipeline built on Fabric that turns instructional MP4 videos into structured study guides and diagrams in Markdown and HTML.</p>
-            <ul class="work-stack">
-              <li>Bash</li>
-              <li>Fabric</li>
-              <li>Markdown</li>
-              <li>HTML</li>
-            </ul>
-            <a class="work-link" href="https://github.com/sebaspasker/bjj_instructional_scripting" target="_blank" rel="noopener noreferrer" data-i18n="work.items.2.link">Repository</a>
-          </div>
-          <button type="button" class="work-shot" data-i18n-aria-label="aria.openGallery" aria-label="Open project screenshots" aria-haspopup="dialog">
-            <img class="project-image" src="imgs/bjj_01.webp" alt="Study guide generated by the BJJ Guide Fabric pipeline" data-i18n-alt="work.items.2.alt" data-fit="contain" width="1400" height="1110" loading="lazy" decoding="async">
-            <span class="work-shot-count"></span>
-          </button>
-        </li>
-
-        <li class="work-row" data-project-index="3">
-          <div class="work-copy">
-            <h3 data-i18n="work.items.3.title">ROL Game</h3>
-            <p class="work-role" data-i18n="work.items.3.role">Distributed systems · University project</p>
-            <p class="work-desc" data-i18n="work.items.3.description">Multiplayer engine split into independent services — registry, engine, NPCs, weather — talking over Kafka, with certificate based encryption and a SQLite store.</p>
-            <ul class="work-stack">
-              <li>Python</li>
-              <li>Kafka</li>
-              <li>SQLite</li>
-              <li>PEM certificates</li>
-            </ul>
-            <a class="work-link" href="https://github.com/sebaspasker/proyecto_SD" target="_blank" rel="noopener noreferrer" data-i18n="work.items.3.link">Repository</a>
-          </div>
-          <button type="button" class="work-shot" data-i18n-aria-label="aria.openGallery" aria-label="Open project screenshots" aria-haspopup="dialog">
-            <img class="project-image" src="imgs/sd_02.webp" alt="Architecture diagram of the ROL Game distributed system" data-i18n-alt="work.items.3.alt" data-fit="contain" data-orient="portrait" width="555" height="740" loading="lazy" decoding="async">
-            <span class="work-shot-count"></span>
-          </button>
-        </li>
-
-        <li class="work-row" data-project-index="4">
-          <div class="work-copy">
-            <h3 data-i18n="work.items.4.title">dotfiles 2.0</h3>
-            <p class="work-role" data-i18n="work.items.4.role">Linux environment · Shell</p>
-            <p class="work-desc" data-i18n="work.items.4.description">My Linux environment as reproducible code: Hyprland, Waybar, fish, terminal tooling and a single install script.</p>
-            <ul class="work-stack">
-              <li>Shell</li>
-              <li>Hyprland</li>
-              <li>Waybar</li>
-              <li>Nix</li>
-            </ul>
-            <a class="work-link" href="https://github.com/sebaspasker/dotfiles2.0" target="_blank" rel="noopener noreferrer" data-i18n="work.items.4.link">Repository</a>
-          </div>
-          <button type="button" class="work-shot" data-i18n-aria-label="aria.openGallery" aria-label="Open project screenshots" aria-haspopup="dialog">
-            <img class="project-image" src="imgs/hobby_linux.webp" alt="Tiling window manager running a custom Linux desktop" data-i18n-alt="work.items.4.alt" width="1200" height="675" loading="lazy" decoding="async">
-            <span class="work-shot-count"></span>
-          </button>
-        </li>
-      </ol>
-    </section>
-
-    <section id="about" class="section">
-      <h2 data-i18n="about.title">About</h2>
-      <p class="lead" data-i18n="about.lead">I like systems I can reason about: a service that logs what it does, a server I can rebuild from a script, a map that answers a question in one glance.</p>
-      <p data-i18n="about.body">My degree project at the Universidad de Alicante was marine research software: aquaculture risk data, third party APIs that go down, and a map that still has to be right on Monday morning. That is where I learned to prefer boring, observable systems over clever ones.</p>
-      <ul class="fact-list">
-        <li data-i18n="about.facts.0">Computer engineering, Universidad de Alicante</li>
-        <li data-i18n="about.facts.1">Backend in Python, tooling on Linux</li>
-        <li data-i18n="about.facts.2">Degree project: WebGIS for aquaculture risk monitoring</li>
-        <li data-i18n="about.facts.3">Backend customer support N2 at Facephi, since 2026</li>
-        <li data-i18n="about.facts.4">Technical support and backend for an energy-sector SaaS at NTT Data, 2024</li>
-        <li data-i18n="about.facts.5">WebGIS and automation at Universidad de Alicante / Deepfish2, 2022-2023</li>
-      </ul>
-    </section>
-
-    <section id="toolkit" class="section">
-      <h2 data-i18n="toolkit.title">Toolkit</h2>
-      <div class="toolkit-group">
-        <h3 data-i18n="toolkit.groups.0.title">Languages</h3>
-        <p class="toolkit-note" data-i18n="toolkit.groups.0.note">What I write services in.</p>
-        <ul class="chips">
-          <li>Python</li>
-          <li>Bash</li>
-          <li>SQL</li>
-          <li>PowerShell</li>
-          <li>C++</li>
-          <li>Java</li>
-          <li>.NET</li>
-        </ul>
-      </div>
-      <div class="toolkit-group">
-        <h3 data-i18n="toolkit.groups.1.title">Backend &amp; data</h3>
-        <p class="toolkit-note" data-i18n="toolkit.groups.1.note">Where the data lives and how it moves.</p>
-        <ul class="chips">
-          <li>Django</li>
-          <li>Node.js</li>
-          <li>REST APIs</li>
-          <li>Kafka</li>
-          <li>MySQL</li>
-          <li>SQLite</li>
-          <li>Mapbox GL JS</li>
-        </ul>
-      </div>
-      <div class="toolkit-group">
-        <h3 data-i18n="toolkit.groups.2.title">Linux &amp; operations</h3>
-        <p class="toolkit-note" data-i18n="toolkit.groups.2.note">The boxes I keep alive.</p>
-        <ul class="chips">
-          <li>Linux (Debian/Ubuntu/Arch/RHEL)</li>
-          <li>systemd</li>
-          <li>journalctl</li>
-          <li>cron</li>
-          <li>SSH</li>
-          <li>rsync</li>
-          <li>ufw</li>
-          <li>Windows Server</li>
-        </ul>
-      </div>
-      <div class="toolkit-group">
-        <h3 data-i18n="toolkit.groups.3.title">Delivery &amp; tooling</h3>
-        <p class="toolkit-note" data-i18n="toolkit.groups.3.note">How code gets from my laptop to production.</p>
-        <ul class="chips">
-          <li>Docker</li>
-          <li>Git</li>
-          <li>CI/CD</li>
-          <li>Azure DevOps</li>
-          <li>Postman</li>
-          <li>AWS</li>
-          <li>Vim</li>
-          <li>Selenium</li>
-        </ul>
-      </div>
-      <div class="toolkit-group">
-        <h3 data-i18n="toolkit.groups.4.title">Spoken languages</h3>
-        <p class="toolkit-note" data-i18n="toolkit.groups.4.note">How I work with people.</p>
-        <ul class="chips">
-          <li data-i18n="toolkit.groups.4.chips.0">Spanish (native)</li>
-          <li data-i18n="toolkit.groups.4.chips.1">English (B2 Cambridge)</li>
-          <li data-i18n="toolkit.groups.4.chips.2">Valencian (professional)</li>
-          <li data-i18n="toolkit.groups.4.chips.3">Dutch (basic)</li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="beyond" class="section">
-      <h2 data-i18n="beyond.title">Hobbies</h2>
-      <p data-i18n="beyond.lead">The habits that keep the engineering honest.</p>
-      <ul class="beyond-list">
-        <li>
-          <figure>
-            <img src="imgs/hobby_linux.webp" alt="Custom Linux desktop with a tiling window manager" data-i18n-alt="beyond.items.0.alt" width="1200" height="675" loading="lazy" decoding="async">
-            <figcaption>
-              <h3 data-i18n="beyond.items.0.title">Linux, rebuilt</h3>
-              <p data-i18n="beyond.items.0.description">Rewriting my environment until the boot-to-work path is a single script. Most of my shell tooling starts as a personal annoyance.</p>
-            </figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="imgs/hobby_bjj.webp" alt="Brazilian Jiu-Jitsu training session" data-i18n-alt="beyond.items.1.alt" width="1200" height="800" loading="lazy" decoding="async">
-            <figcaption>
-              <h3 data-i18n="beyond.items.1.title">Brazilian Jiu-Jitsu</h3>
-              <p data-i18n="beyond.items.1.description">Grappling teaches the same thing debugging does: find the position first, the solution second.</p>
-            </figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="imgs/hobby_hiking.webp" alt="Mountain trail above Alicante" data-i18n-alt="beyond.items.2.alt" width="1200" height="800" loading="lazy" decoding="async">
-            <figcaption>
-              <h3 data-i18n="beyond.items.2.title">Rowing and mountains</h3>
-              <p data-i18n="beyond.items.2.description">Rowing at RCRA and long trail routes around Alicante. Both are exercises in pacing.</p>
-            </figcaption>
-          </figure>
-        </li>
-      </ul>
-    </section>
-
-    <section id="contact" class="section contact">
-      <h2 data-i18n="contact.title">Let's talk</h2>
-      <p data-i18n="contact.lead">Backend work, Linux automation or geospatial tooling: if it involves data that has to be right, I am interested.</p>
-      <a class="btn-primary" href="mailto:sebaspasker@gmail.com" data-i18n="contact.cta">Email me</a>
-      <ul class="contact-links">
-        <li>
-          <a href="mailto:sebaspasker@gmail.com">
-            <span data-i18n="contact.links.0.label">Email</span>
-            <span class="contact-value">sebaspasker@gmail.com</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/sebaspasker" target="_blank" rel="noopener noreferrer">
-            <span data-i18n="contact.links.1.label">GitHub</span>
-            <span class="contact-value">github.com/sebaspasker</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://www.linkedin.com/in/sebaspasker/" target="_blank" rel="noopener noreferrer">
-            <span data-i18n="contact.links.2.label">LinkedIn</span>
-            <span class="contact-value">linkedin.com/in/sebaspasker</span>
-          </a>
-        </li>
-      </ul>
+      </div></div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    © <span id="footer-year"></span> Sebastian Pasker
-  </footer>
+  <footer class="foot"><p>© 2026 Sebastian Pasker</p></footer>
 
-  <div id="project-lightbox" class="lightbox" aria-hidden="true">
-    <div class="lightbox-backdrop" data-close></div>
-    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Project screenshots" data-i18n-aria-label="aria.galleryDialog" tabindex="-1">
-      <button type="button" class="lightbox-close" data-close aria-label="Close" data-i18n-aria-label="aria.closeGallery"><span aria-hidden="true">×</span></button>
-      <button type="button" class="lightbox-arrow left" aria-label="Previous screenshot" data-i18n-aria-label="aria.previousSlide"><span aria-hidden="true">‹</span></button>
-      <img class="lightbox-image" alt="" width="1600" height="785" decoding="async">
-      <button type="button" class="lightbox-arrow right" aria-label="Next screenshot" data-i18n-aria-label="aria.nextSlide"><span aria-hidden="true">›</span></button>
-      <span class="lightbox-counter"></span>
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <div class="gallery-head">
+      <p id="gallery-title"></p>
+      <button type="button" class="control" data-close aria-label="Close" data-i18n-label="close"><svg viewBox="0 0 12 12" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h2v1h1v1h1v1h2V3h1V2h1V1h2v2h-1v1H9v1H8v2h1v1h1v1h1v2H9v-1H8V9H7V8H5v1H4v1H3v1H1V9h1V8h1V7h1V5H3V4H2V3H1z"/></svg></button>
     </div>
-  </div>
+    <img alt="">
+    <div class="gallery-foot">
+      <button type="button" class="button quiet" data-prev data-i18n="previous">Previous</button>
+      <button type="button" class="button quiet" data-next data-i18n="next">Next</button>
+    </div>
+  </dialog>
 
-  <script src="script.js?v=20260914"></script>
+  <script src="js/rig.js?v=20261231"></script>
+  <script src="js/themes.js?v=20261231"></script>
+  <script src="js/kit.js?v=20261231"></script>
+  <script src="js/scenes-city.js?v=20261231"></script>
+  <script src="js/scenes-work.js?v=20261231"></script>
+  <script src="js/scenes-lab.js?v=20261231"></script>
+  <script src="js/scenes-life.js?v=20261231"></script>
+  <script src="js/main.js?v=20261231"></script>
 </body>
 </html>

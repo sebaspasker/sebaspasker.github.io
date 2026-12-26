@@ -1,56 +1,41 @@
-# Sebastian Pasker — Portfolio
+# sebaspasker.github.io
 
-Static portfolio for Sebastian Pasker, focused on backend engineering, Linux automation and geospatial/WebGIS work.
+My portfolio: a pixel art version of me works through a night in Alicante and explains my projects. Eight languages, six themes and two ways of explaining things.
 
-**Live:** https://sebaspasker.github.io/
+Live at <https://sebaspasker.github.io/>.
 
-## Stack
+## Run it
 
-- Plain HTML, CSS and JavaScript
-- No framework, dependency install or build step
-- Archivo loaded from Google Fonts
+Open `index.html`, or serve the folder:
 
-## Features
-
-- Bilingual EN/ES interface with `localStorage` persistence
-- Light/dark theme with saved preference and system color-scheme detection
-- Project screenshot lightbox
-- Keyboard-accessible navigation and gallery controls
-- SEO, Open Graph metadata, sitemap and robots file
-
-## Structure
-
-```text
-.
-├── index.html
-├── styles.css
-├── script.js
-├── favicon.svg
-├── 404.html
-├── robots.txt
-├── sitemap.xml
-├── .nojekyll
-└── imgs/
-    ├── og.png
-    └── *.webp
-```
-
-## Serve locally
-
-```sh
+```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/.
+There is no build step and there are no dependencies. All the art is drawn in code on canvas.
 
-## Image optimization
+## Where things are
 
-Project images are stored as `.webp`. Optimize source images with ImageMagick:
+| File | What it holds |
+|---|---|
+| `index.html` | All the content, in English |
+| `js/words/` | One file per language, same keys. Keys ending in `.s` are the simple explanations |
+| `js/prefs.js` | Saved theme, language and reading mode, applied before the first paint |
+| `js/themes.js` | The six themes and the function that recolours every scene |
+| `js/main.js` | Settings, diagrams, navigation and galleries |
+| `js/rig.js` | The character: head, outfits and poses |
+| `js/kit.js` | Drawing helpers, light and the scene runner |
+| `js/scenes-city.js` | Opening and closing scenes |
+| `js/scenes-work.js`, `js/scenes-lab.js` | One working diorama per project, and the road between them |
+| `js/scenes-life.js` | Desk, tool bench, jiu-jitsu, mountain and night desk |
+| `imgs/` | Real screenshots, company logos and the social card |
 
-```sh
-magick IN -resize 1600x1600\> -strip -quality 80 OUT.webp
-```
+To change a text, edit it in `index.html` and in every file of `js/words/`, under the same key.
 
-## License
+## Accessibility
 
-MIT
+The page works without JavaScript, can be used with a keyboard, can stop its animations in the settings and respects the system's reduced motion setting.
+
+## Licence
+
+Code under the [MIT licence](LICENSE). Fonts: [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) and [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next), both under the SIL Open Font License. Company logos belong to their owners.
